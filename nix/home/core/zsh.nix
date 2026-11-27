@@ -1,6 +1,6 @@
 { ghcVersion, ... }:
 {
-  flake.homeModules.zsh = { config, pkgs, ... }:
+  flake.homeModules.zsh = { config, lib, pkgs, ... }:
     {
       programs.zsh = {
         enable = true; # will use the same zsh as the one in nixpkgs shared with nix-darwin
@@ -8,7 +8,13 @@
         syntaxHighlighting.enable = true;
         autosuggestion.enable = true;
 
-        initContent = ''
+        initContent = lib.mkMerge [
+        (lib.mkOrder 500 ''
+          if [[ -r "''${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-''${(%):-%n}.zsh" ]]; then
+            source "''${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-''${(%):-%n}.zsh"
+          fi
+        '')
+        ''
           # Force emacs keymap. Otherwise, when $EDITOR contains "vi" (e.g. "vim"
           # as set system-wide on the fukusuke VM), zsh picks the vi keymap and
           # ^A/^E etc. end up bound to self-insert.
@@ -18,6 +24,9 @@
           # Very important to usefully do Alt+backspace and friends.
           autoload -U select-word-style
           select-word-style bash
+
+          source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/config/p10k-lean-8colors.zsh
+          source ${./p10k.zsh}
 
           # Build and launch the fukusuke Linux microVM.
           #
@@ -65,22 +74,14 @@
             echo "==> VM is up. Connect with agent forwarding (-A):"
             echo "  ssh -A $(cat "$ip_file")"
           }
-        '';
-
-        localVariables = {
-            TYPEWRITTEN_PROMPT_LAYOUT = if pkgs.stdenv.hostPlatform.isLinux then "singleline_verbose" else "singleline";
-        };
+        ''
+        ];
 
         plugins = [
           {
-            # will source zsh-autosuggestions.plugin.zsh
-            name = "typewritten";
-            src = pkgs.fetchFromGitHub {
-              owner = "reobin";
-              repo = "typewritten";
-              rev = "v1.5.2";
-              sha256 = "ZHPe7LN8AMr4iW0uq3ZYqFMyP0hSXuSxoaVSz3IKxCc=";
-            };
+            name = "powerlevel10k";
+            src = pkgs.zsh-powerlevel10k;
+            file = "share/zsh-powerlevel10k/powerlevel10k.zsh-theme";
           }
         ];
       };
