@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
 
   flake.homeModules.vim = { config, lib, pkgs, ... }: {
@@ -407,6 +407,9 @@
         pkgs.vimPlugins.llama-vim
         pkgs.vimPlugins.notmuch-nvim
         pkgs.vimPlugins.difftastic-nvim
+
+        # :Control, the control-events dashboard
+        self.packages.${pkgs.stdenv.hostPlatform.system}.control-dashboard-nvim
       ];
 
       extraPackages = [

@@ -94,11 +94,11 @@
     "cob-hs": {
       "flake": false,
       "locked": {
-        "lastModified": 1795035118,
-        "narHash": "sha256-C0dmvVkh7WjPGapce2n66Zy7X8ZDNmIvA8t/kCpUEhw=",
+        "lastModified": 1795828156,
+        "narHash": "sha256-52yJNxlithlhseIgEULFleG1RnNjLMKQQdAOSFo7+9g=",
         "owner": "alt-romes",
         "repo": "cob-hs",
-        "rev": "678be69495d6363bad1a992fc4a115fb42c740e7",
+        "rev": "12543bd692c92f49a128afbd80b36fc1398503d9",
         "type": "github"
       },
       "original": {
@@ -644,11 +644,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795866744,
-        "narHash": "sha256-JbLELeFidzgwl/Z9VCNKdADNscYPiKEsEYUQYEjAaug=",
+        "lastModified": 1795903347,
+        "narHash": "sha256-WW24ayWPrD3pSizgac2HM5RhVGS8Kh920ZiUGhqnvuE=",
         "ref": "refs/heads/master",
-        "rev": "859c612cafdda380af7f4121b4c7068260dd5c24",
-        "revCount": 1,
+        "rev": "5a42920eb2e1c7764bb365919fe19a3f24861240",
+        "revCount": 2,
         "type": "git",
         "url": "ssh://git@github.com/alt-romes/vlens.nvim"
       },
