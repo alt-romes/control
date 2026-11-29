@@ -9,7 +9,7 @@
 
       # mattermost-api is broken in nixpkgs: crypton-connection 0.4 added a
       # TLS.Supported field to TLSSettingsSimple
-      matterhorn = with pkgs.haskell.lib.compose; dontCheck (doJailbreak
+      matterhorn = with pkgs.haskell.lib.compose; lib.lowPrio (dontCheck (doJailbreak
         (pkgs.haskellPackages.override {
           overrides = self: super: {
             mattermost-api = overrideCabal (o: {
@@ -24,7 +24,7 @@
               '';
             }) super.mattermost-api;
           };
-        }).matterhorn);
+        }).matterhorn));
     in
     {
       imports = [
@@ -115,7 +115,7 @@
         hs-comp
         cabal-install
         haskell-language-server
-        haskellPackages.fast-tags
+        (haskell.lib.justStaticExecutables haskellPackages.fast-tags)
         haskellPackages.hoogle
 
         nix-output-monitor

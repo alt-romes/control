@@ -1,6 +1,6 @@
-{ inputs, ghcVersion, ... }:
+{ ghcVersion, ... }:
 {
-  perSystem = { pkgs, lib, ... }: {
+  perSystem = { self', pkgs, lib, ... }: {
     packages.prof-diff-test =
     let
       hpkgs = pkgs.haskellPackages; # ghcVersion hasn't caught up, stick to default
@@ -14,7 +14,7 @@
       # flamegraph (flamegraph.pl / difffolded.pl) to render the graphs, and
       # hp2pretty / eventlog2html to render heap profiles of heap-measured tests.
       runtimeDeps = [
-        inputs.hadrian-util.packages.${pkgs.stdenv.hostPlatform.system}.default
+        self'.packages.hadrian-util
         pkgs.flamegraph
         (pkgs.haskell.lib.justStaticExecutables hpkgs.hp2pretty)
         (pkgs.haskell.lib.justStaticExecutables hpkgs.eventlog2html)

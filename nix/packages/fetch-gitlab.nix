@@ -11,6 +11,6 @@
           };
         };
       in
-      hlib.justStaticExecutables (hlib.dontCheck (hpkgs.callCabal2nix "fetch-gitlab" src { }));
+      hlib.justStaticExecutables (hlib.doJailbreak (hlib.dontCheck (hpkgs.callCabal2nix "fetch-gitlab" src { })));
   };
 }
