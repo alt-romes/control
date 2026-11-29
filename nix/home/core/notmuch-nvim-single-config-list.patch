@@ -1,0 +1,45 @@
+diff --git a/lua/notmuch/config.lua b/lua/notmuch/config.lua
+index e5ec24a..7e3bc63 100644
+--- a/lua/notmuch/config.lua
++++ b/lua/notmuch/config.lua
+@@ -6,26 +6,24 @@ local C = {}
+ -- including keymaps. The defaults can be overridden with options `opts` passed
+ -- by the user in the `setup()` function.
+ C.defaults = function()
+-  -- Helper to safely get notmuch config variables
+-  local function get_notmuch_config(key, fallback)
+-    local result = vim.fn.system("notmuch config get " .. key):gsub("\n", "")
+-    if
+-      vim.v.shell_error ~= 0
+-      or result == ""
+-      or result:match("^%s*$")
+-      or result:match("notmuch setup")
+-    then
+-      if result:match("command not found") or result:match("not found") then
+-        vim.notify("notmuch command not found. Please install notmuch.", vim.log.levels.ERROR)
++  -- Read the whole notmuch config with a single process, without a shell
++  local nm_config = {}
++  local ok, result = pcall(function()
++    return vim.system({ "notmuch", "config", "list" }, { text = true }):wait()
++  end)
++  if not ok then
++    vim.notify("notmuch command not found. Please install notmuch.", vim.log.levels.ERROR)
++  elseif result.code == 0 then
++    for key, value in result.stdout:gmatch("([^=\n]+)=([^\n]*)") do
++      if not value:match("^%s*$") then
++        nm_config[key] = value
+       end
+-      return fallback
+     end
+-    return result
+   end
+ 
+-  local name = get_notmuch_config("user.name", nil)
+-  local email = get_notmuch_config("user.primary_email", nil)
+-  local db_path = get_notmuch_config("database.path", nil)
++  local name = nm_config["user.name"]
++  local email = nm_config["user.primary_email"]
++  local db_path = nm_config["database.path"]
+ 
+   -- Validate required configuration form notmuch and fail-fast
+   if not db_path then

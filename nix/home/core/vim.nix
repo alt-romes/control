@@ -408,7 +408,9 @@
         })
 
         pkgs.vimPlugins.llama-vim
-        pkgs.vimPlugins.notmuch-nvim
+        (pkgs.vimPlugins.notmuch-nvim.overrideAttrs (old: {
+          patches = (old.patches or [ ]) ++ [ ./notmuch-nvim-single-config-list.patch ];
+        }))
         pkgs.vimPlugins.difftastic-nvim
 
         # :Control, the control-events dashboard
@@ -427,18 +429,15 @@
 
         require('difftastic-nvim').setup({ vcs = 'git' })
 
-        -- Its setup blocks on `notmuch config get`, so it runs after startup.
-        vim.schedule(function()
-          require('notmuch').setup({
-            maildir_sync_cmd = "true", -- `notmuch new` already runs mbsync in its preNew hook
-            render_html_body = true,
-            queries = {
-              { name = "Inbox (unread)", query = "tag:inbox and tag:unread" },
-              { name = "Flagged", query = "tag:flagged" },
-              { name = "Sent", query = "from:rodrigo@mogbit.com or from:rodrigo@kanjideck.com" },
-            },
-          })
-        end)
+        require('notmuch').setup({
+          maildir_sync_cmd = "true", -- `notmuch new` already runs mbsync in its preNew hook
+          render_html_body = true,
+          queries = {
+            { name = "Inbox (unread)", query = "tag:inbox and tag:unread" },
+            { name = "Flagged", query = "tag:flagged" },
+            { name = "Sent", query = "from:rodrigo@mogbit.com or from:rodrigo@kanjideck.com" },
+          },
+        })
 
         vim.g.llama_config = {
           enable_at_startup = false,
