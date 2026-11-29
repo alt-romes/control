@@ -32,13 +32,14 @@ local function file(name, lines)
   return vim.fn.filereadable(stub .. '/' .. name) == 1 and vim.fn.readfile(stub .. '/' .. name) or nil
 end
 
--- Serves the definition's fields as cobsh json, each given as { id, depth, 'Name*+: description' },
+-- Serves the definition's fields as cobsh json, each given as { id, depth, 'Name*+ [condition]: description' },
 -- subfields right after their parent.
 local function fields(def, fs)
   local top, last = {}, {}
   for _, f in ipairs(fs) do
-    local name, flags, desc = f[3]:match('^(.-)([*+]*):%s?(.*)$')
-    local field = { id = f[1], name = name, mandatory = flags:find('*', 1, true) ~= nil, duplicable = flags:find('+', 1, true) ~= nil, description = desc, fields = {} }
+    local name, flags, cond, desc = f[3]:match('^(.-)([*+]*) %[(.-)%]:%s?(.*)$')
+    if not name then name, flags, desc = f[3]:match('^(.-)([*+]*):%s?(.*)$') end
+    local field = { id = f[1], name = name, mandatory = flags:find('*', 1, true) ~= nil, duplicable = flags:find('+', 1, true) ~= nil, condition = cond, description = desc, fields = {} }
     table.insert(f[2] == 0 and top or last[f[2] - 1].fields, field)
     last[f[2]] = field
   end
@@ -105,6 +106,24 @@ test('an edit is the granular modifications of the field', function()
   set(1, '/1 Mail: $text Some email')
   eq(write('y'), { 'cobsh -d 341', "field 1 --name Mail --optional --remove '$instanceLabel' --add '$text' --desc 'Some email'" })
   eq(commands('341'), { { 'field', '1', '--name', 'Mail', '--optional', '--remove', '$instanceLabel', '--add', '$text', '--desc', 'Some email' } })
+end)
+
+test('a condition is in brackets before the colon, set with --if and removed with --always', function()
+  fields('342', { { '7', 0, 'Title: $text' }, { '8', 0, 'Kind* [Title=A || Title=B]: $[x: y,z]' } })
+  vim.cmd.edit('cob://342')
+  eq(lines(), { '/7 Title: $text', '/8 Kind* [Title=A || Title=B]: $[x: y,z]' })
+  set(1, '/7 Title [=Yes]: $text')
+  set(2, '/8 Kind* []: $[x: y,z]')
+  keys('GoNew+ [Title=C]:<esc>')
+  eq(write('y'), { 'cobsh -d 342', "field 7 --if '=Yes'", 'field 8 --always', "new New --duplicable --if 'Title=C' --after 8" })
+  eq(commands('342'), { { 'field', '7', '--if', '=Yes' }, { 'field', '8', '--always' }, { 'new', 'New', '--duplicable', '--if', 'Title=C', '--after', '8' } })
+end)
+
+test('a copied field keeps its condition', function()
+  fields('342', { { '7', 0, 'Title [=Yes]:' } })
+  vim.cmd.edit('cob://342')
+  keys('yyp')
+  eq(write('n'), { 'cobsh -d 342', "new Title --if '=Yes' --after 7" })
 end)
 
 test('reordering the keywords changes nothing', function()

@@ -1,6 +1,7 @@
 -- cob://<definition id> buffers, edited with vlens. A field is a line
--- `Name*+: description`, with its id hidden, indented under its parent;
--- `*` makes it mandatory and `+` duplicable. A line without an id is a new
+-- `Name*+ [condition]: description`, with its id hidden, indented under its
+-- parent; `*` makes it mandatory, `+` duplicable, and the condition, if any,
+-- shows it only when it holds. A line without an id is a new
 -- field, a field whose line is gone is deleted, moving a line moves the
 -- field, also under another, and a copied field, with its subfields, is a
 -- new one. `:w` shows the cobsh commands making each change, as the
@@ -31,11 +32,13 @@ local function keyword(desc, s)
     or desc:match('^%$%S*', s)
 end
 
--- A line `Name*+: description` as its name, flags, keywords, and the rest
--- of the description, its blanks collapsed.
+-- A line `Name*+ [condition]: description` as its name, flags, condition,
+-- keywords, and the rest of the description, its blanks collapsed.
 local function parse(text)
-  local name, flags, desc = text:match('^([^:]-)([*+]*):%s?(.*)$')
+  local name, flags, cond, desc = text:match('^([^:%[]-)([*+]*)%s*%[([^%]]*)%]:%s?(.*)$')
+  if not name then name, flags, desc = text:match('^([^:]-)([*+]*):%s?(.*)$') end
   if not name or name == '' then return nil, 'expected `Name: description`' end
+  cond = cond and vim.trim(cond)
   local kws, rest, i = {}, {}, 1
   while true do
     local s = desc:find('$', i, true)
@@ -46,7 +49,7 @@ local function parse(text)
   end
   return {
     name = name, mandatory = flags:find('*', 1, true) ~= nil, duplicable = flags:find('+', 1, true) ~= nil,
-    kws = kws, text = vim.trim((table.concat(rest):gsub('%s+', ' '))),
+    cond = cond ~= '' and cond or nil, kws = kws, text = vim.trim((table.concat(rest):gsub('%s+', ' '))),
   }
 end
 
@@ -58,6 +61,7 @@ local function mods(a, b)
   if a.name ~= b.name then add('--name', b.name) end
   if a.mandatory ~= b.mandatory then add(b.mandatory and '--mandatory' or '--optional') end
   if a.duplicable ~= b.duplicable then add(b.duplicable and '--duplicable' or '--single') end
+  if a.cond ~= b.cond then if b.cond then add('--if', b.cond) else add('--always') end end
   local na, nb = {}, {}
   for _, k in ipairs(a.kws) do na[k] = (na[k] or 0) + 1 end
   for _, k in ipairs(b.kws) do nb[k] = (nb[k] or 0) + 1 end
@@ -78,7 +82,7 @@ local function fields(def)
       add(f.fields, depth + 1)
     end
   end
-  add(vim.json.decode(table.concat(cobsh(def, { 'json' }), '\n')), 0)
+  add(vim.json.decode(table.concat(cobsh(def, { 'json' }), '\n'), { luanil = { object = true } }), 0)
   return all
 end
 
@@ -87,7 +91,8 @@ local function load(view)
   local rows = {}
   for _, f in ipairs(fields(view.url)) do
     if f.description:find('\n') then error(('field %s has a multi-line description'):format(f.id), 0) end
-    local text = f.name .. (f.mandatory and '*' or '') .. (f.duplicable and '+' or '') .. ':' .. (f.description == '' and '' or ' ' .. f.description)
+    local text = f.name .. (f.mandatory and '*' or '') .. (f.duplicable and '+' or '') .. (f.condition and ' [' .. f.condition .. ']' or '')
+      .. ':' .. (f.description == '' and '' or ' ' .. f.description)
     table.insert(rows, { key = f.id, id = f.id, item = parse(text), text = (' '):rep(2 * f.depth) .. text })
   end
   return rows
@@ -158,19 +163,22 @@ function M.setup()
       { 'gi', function() vlens.float('Definition ' .. def(), cobsh(def(), { 'info' })) end, 'the definition' },
     },
     help = {
-      'line     Name*+: description, where * is mandatory and + duplicable',
+      'line     Name*+ [condition]: description, where * is mandatory, + duplicable,',
+      '         and the field is shown only when the condition, if any, holds',
       'new      a line without an id; indented under a field: a subfield',
       'dd       delete the field, with its subfields',
       'dd, p    move the field, also under another',
       'yy, p    a new field like it, with its subfields',
     },
     on_buffer = function()
-      vim.cmd([[
+      vim.cmd([=[
         syntax match CobKeyword /\$\S\+/
-        syntax match CobFlags /[*+]\+\ze:/
+        syntax match CobFlags /[*+]\+\ze\%( \[[^\]]*\]\)\=:/
+        syntax match CobCondition /\[[^\]]*\]\ze:/
         highlight default link CobKeyword Type
         highlight default link CobFlags Special
-      ]])
+        highlight default link CobCondition PreProc
+      ]=])
     end,
   })
 end
