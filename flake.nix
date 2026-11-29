@@ -40,6 +40,8 @@
     fetch-gitlab.url    = "github:AndreasPK/fetch-gitlab";
     fetch-gitlab.flake  = false;
     vlens-nvim.url      = "git+ssh://git@github.com/alt-romes/vlens.nvim";
+    pdf-nvim.url        = "github:ajccosta/pdf.nvim";
+    pdf-nvim.flake      = false;
 
     # Follow nixpkgs
     nix-darwin.inputs.nixpkgs.follows      = "nixpkgs";

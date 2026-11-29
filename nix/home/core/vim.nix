@@ -15,6 +15,8 @@
       # https://github.com/nix-community/nixvim/issues/2147
       nixpkgs.useGlobalPackages = true;
 
+      imports = [ inputs.self.nixvimModules.pdf ];
+
       enable = true;
       viAlias = true;
       vimAlias = true;
@@ -292,6 +294,7 @@
       };
 
       plugins.oil.enable = true;
+      plugins.pdf.enable = true;
 
       # For .journal files (hledger)
       plugins.ledger = {

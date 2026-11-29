@@ -550,6 +550,22 @@
         "type": "github"
       }
     },
+    "pdf-nvim": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795534574,
+        "narHash": "sha256-nerlxAYGHlgrntLYEN3QY6tB3Y5HJ0hEfIs3dTMUMBY=",
+        "owner": "ajccosta",
+        "repo": "pdf.nvim",
+        "rev": "ab6433daba1b3f7c56207d835cdf48db84016caa",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ajccosta",
+        "repo": "pdf.nvim",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "activobank-hs": "activobank-hs",
@@ -576,6 +592,7 @@
         "nix-doom-emacs-unstraightened": "nix-doom-emacs-unstraightened",
         "nixpkgs": "nixpkgs",
         "nixvim": "nixvim",
+        "pdf-nvim": "pdf-nvim",
         "supvan-cups": "supvan-cups",
         "systems": "systems",
         "vlens-nvim": "vlens-nvim"
