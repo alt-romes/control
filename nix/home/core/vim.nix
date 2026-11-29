@@ -415,6 +415,9 @@
 
         # :Control, the control-events dashboard
         self.packages.${pkgs.stdenv.hostPlatform.system}.control-dashboard-nvim
+
+        # :Cob <definition id>, a RecordM definition's fields
+        self.packages.${pkgs.stdenv.hostPlatform.system}.cob-nvim
       ];
 
       extraPackages = [
