@@ -74,15 +74,10 @@
     systems.url = "github:nix-systems/default";
     flake-utils.inputs.systems.follows                        = "systems";
     nixvim.inputs.systems.follows                             = "systems";
-    agenix.inputs.systems.follows                             = "systems";
     claude-code-nix.inputs.systems.follows                    = "systems";
 
     # Collapse nixpkgs-lib into nixpkgs (flake-parts only needs lib)
     flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
-
-    # Collapse agenix's bundled home-manager and nix-darwin into ours
-    agenix.inputs.home-manager.follows = "home-manager";
-    agenix.inputs.darwin.follows       = "nix-darwin";
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; }

@@ -1,9 +1,9 @@
-{ inputs, ... }:
+{ self, ... }:
 {
     # Utilities for working on GHC.
  flake.homeModules.ghc = { pkgs, ... }:
     let
-      hadrianUtil = inputs.hadrian-util.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      hadrianUtil = self.packages.${pkgs.stdenv.hostPlatform.system}.hadrian-util;
       hadrianUtilZshCompletion = pkgs.runCommandLocal "hadrian-util-zsh-completion" {
         nativeBuildInputs = [ hadrianUtil ];
       } ''
