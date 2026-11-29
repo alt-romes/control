@@ -85,11 +85,11 @@
     "cob-hs": {
       "flake": false,
       "locked": {
-        "lastModified": 1795828156,
-        "narHash": "sha256-52yJNxlithlhseIgEULFleG1RnNjLMKQQdAOSFo7+9g=",
+        "lastModified": 1795993499,
+        "narHash": "sha256-lp+QNCMaT6pMgpG3Tp8zdYOw8QYw05TPQlFhPeNFAWI=",
         "owner": "alt-romes",
         "repo": "cob-hs",
-        "rev": "12543bd692c92f49a128afbd80b36fc1398503d9",
+        "rev": "e23c6f735c1f6f5628a27928ba4152863a086790",
         "type": "github"
       },
       "original": {

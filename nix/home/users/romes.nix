@@ -127,6 +127,7 @@
         self-pkgs.fetch-gitlab sqlite # local sqlite store of GHC issues/MRs
         self-pkgs.prof-diff-test # differential GHC compiler flamegraphs across two trees
         self-pkgs.speedscope # open profiles in the speedscope flamegraph viewer: speedscope <file>
+        self-pkgs.cobsh # edit RecordM definitions, also in nvim with :Cob <id>
 
         mosh
         taskwarrior-tui
