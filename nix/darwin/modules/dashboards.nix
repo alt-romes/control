@@ -29,8 +29,9 @@
         };
         logPattern = lib.mkOption {
           description = ''
-            Where scripts' logs are, with `%s` for the last level of their
-            topic: a failed run shows the end of its log.
+            Where scripts' logs are, with `%s` for their topic's last levels
+            joined by `-`, as many as name a log (`script/kanjideck/ship`:
+            `kanjideck-ship`, else `ship`): a topic shows the end of its log.
           '';
           type = lib.types.nullOr lib.types.str;
           default = null;

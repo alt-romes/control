@@ -15,6 +15,7 @@ import Data.Aeson (FromJSON, ToJSON, decode, decodeStrict, encode, object, (.=))
 import qualified Data.ByteString.Char8 as B8
 import qualified Data.ByteString.Lazy.Char8 as BL8
 import Data.Foldable (for_)
+import Data.List (tails)
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (fromMaybe, isJust, listToMaybe, mapMaybe)
@@ -50,7 +51,8 @@ usage = unlines
   , "  --host, --port    where to serve (default: 127.0.0.1:5001)"
   , "  --require TOPIC   a topic that must have runs, e.g. healthcheck/scrollsent"
   , "  --trigger TOPIC   a trigger to offer for sending, e.g. trigger/backup"
-  , "  --logs PATTERN    where a failed script's log is, %s for the last level of its topic"
+  , "  --logs PATTERN    where a script's log is, %s for its topic's last levels joined by -,"
+  , "                    as many as name a log, e.g. kanjideck-ship for script/kanjideck/ship"
   , "  --session ID      the broker session to resume (default: control-dashboard)"
   , "  --clean           no broker session: miss whatever happens while closed"
   , "  --state DIR       history (default: ~/.local/state/control-dashboard)" ]
@@ -239,7 +241,9 @@ http o env req respond = case (requestMethod req, pathInfo req) of
         Just t -> (\l -> topicView now s l t) <$> logOf t
     -- Only a log that's there: a missing one says nothing about the run.
     logOf t = case o.logs of
-      Just p -> either (const Nothing) (Just . T.unlines . lastN 30 . filter (not . T.null . T.strip) . T.lines)
-        <$> try @IOException (T.readFile (T.unpack (T.replace "%s" (last (T.splitOn "/" t)) (T.pack p))))
+      Just p -> firstLog [T.unpack (T.replace "%s" (T.intercalate "-" ls) (T.pack p)) | ls <- init (tails (T.splitOn "/" t))]
       Nothing -> pure Nothing
+    firstLog = \case
+      [] -> pure Nothing
+      f : fs -> try @IOException (T.readFile f) >>= either (const (firstLog fs)) (pure . Just . T.unlines . lastN 30 . filter (not . T.null . T.strip) . T.lines)
     lastN n xs = drop (length xs - n) xs

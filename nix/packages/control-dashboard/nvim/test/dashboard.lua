@@ -139,6 +139,14 @@ test('a topic shows its runs, with their requests, the same as the overview\'s',
   eq(write('y'), { 'send trigger/ship, as kanjideck/fulfil asked' })
 end)
 
+test('a failed run shows why, and the end of its log', function()
+  serve('topic.json', { topic = 'script/ship', log = 'CTT rejected a row\n', runs = {
+    { id = run, label = 'ship', health = 'bad', start = '2026-11-28T10:00:00Z', success = false,
+      problems = { 'Failed: An exception occurred' }, result = 'callProcess: upload (exit 1)\nfailed' } } })
+  vim.cmd('Control script/ship')
+  eq(texts(), { 'script/ship', '', '✗ ship', 'Failed: An exception occurred', 'callProcess: upload (exit 1)', 'failed', '', '## Log', 'CTT rejected a row' })
+end)
+
 test('a refusal is reported, and the edits kept', function()
   serve('system.json', system({ vim.tbl_extend('force', ship, { run = 'refused0-1111-2222-3333-444444444444', label = 'refuse' }) }))
   vim.cmd('Control')

@@ -109,6 +109,12 @@ local function topic(t)
       hl = hl[r.health], virt = { comment(ago(r['end'] or r.start)), comment(r.summary or '') },
     })
     problems(rows, id, r.problems)
+    if r.success == false and r.result then
+      local res = type(r.result) == 'string' and r.result or vim.json.encode(r.result)
+      for i, l in ipairs(vim.split(vim.trim(res), '\n')) do
+        table.insert(rows, { id = id .. '.result.' .. i, text = '    ' .. l, hl = 'Comment', readonly = true })
+      end
+    end
     for _, s in ipairs(r.sends or {}) do table.insert(rows, request(s, '    ')) end
   end
   if d.log then
