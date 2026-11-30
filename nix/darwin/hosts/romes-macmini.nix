@@ -127,7 +127,7 @@
     automations.kanjideck-expedite = kanjideckShip "expedite" "";
     automations.kanjideck-sent = kanjideckShip "sent" "";
     automations.kanjideck-ship-weekly = kanjideckShip "ship" "/var/tmp/kanjideck-ship/$(date +%Y-%m-%d-%H%M%S)"
-      // { on = null; at = { Weekday = 1; Hour = 23; Minute = 0; }; }; # Monday night
+      // { on = null; at = { Weekday = 2; Hour = 6; Minute = 0; }; }; # Tuesday 6 AM
 
   
     # --- Packages ---------------------------------------------------------------
