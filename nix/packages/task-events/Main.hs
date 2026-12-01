@@ -1,24 +1,30 @@
 -- | Turns what happens on the broker into taskwarrior tasks: mail to
 -- todo@mogbit.com (its subject is what one would type after @task add@),
--- problems the dashboard announces, and triggers runs announce for the user
--- to send. Adding a task is an event reacting to what caused it.
+-- topics the dashboard announces as failing, and triggers runs announce for
+-- the user to send. Adding a task is an event reacting to what caused it.
+--
+-- A failing topic has one pending task, annotated with the id of each run
+-- that failed it, to look up in the dashboard.
 --
 -- A reaction to every event: reads the event from stdin, as the reactions
 -- server gives it.
 module Main (main) where
 
 import Control.Events
-import Control.Monad (guard, unless, when)
+import Control.Monad (guard, unless, void, when)
 import Data.Aeson (FromJSON, Value, eitherDecode, withObject, (.:))
 import Data.Aeson.Types (Parser, parseMaybe)
 import qualified Data.ByteString.Lazy as LBS
-import Data.Foldable (for_)
-import Data.List (isInfixOf)
-import Data.Maybe (fromMaybe)
+import qualified Data.ByteString.Lazy.Char8 as LBS8
+import Data.Foldable (find, for_)
+import Data.List (isInfixOf, stripPrefix)
+import Data.Maybe (fromMaybe, listToMaybe, mapMaybe)
 import Data.Text (Text)
 import qualified Data.Text as T
 import GHC.Generics (Generic)
+import GHC.IO.Handle.Lock (LockMode (..), hLock)
 import Network.MQTT.Topic (unTopic)
+import System.IO (IOMode (..), withFile)
 import System.Process.Typed (proc, readProcessStdout_, runProcess_)
 
 data Occurred = Occurred
@@ -36,22 +42,28 @@ main = do
 handle :: Conn s -> EventId -> Timed (EvtMsg Value) -> Timed EvtDone -> IO ()
 handle c e s d = unless ("test/" `T.isPrefixOf` topic) do
   when (topic == "script/mail/received") $
-    for_ (s.e.content >>= parseMaybe todo) \subject -> add ("+in" : words subject) []
+    for_ (s.e.content >>= parseMaybe todo) \subject -> void (add (words subject))
   for_ (T.stripPrefix "dashboard/problem/" topic) \about ->
-    addOnce (T.isPrefixOf (about <> ": ")) "+problem" (T.unpack about <> ": " <> s.e.label)
-      (fromMaybe [] (s.e.content >>= parseMaybe problems))
+    pendingOr (elem about . T.words) ["+problem", "--", T.unpack about, "failing"] \t ->
+      annotate t (failed <> ": " <> s.e.label)
   for_ (fromMaybe [] d.e.triggers) \t ->
     let task = "Send \"" <> t.triggerLabel <> "\" from " <> T.unpack topic
-     in addOnce (== T.pack task) "+trigger" task []
+     in pendingOr (== T.pack task) ["+trigger", "--", task] \_ -> pure ()
   where
     topic = unTopic e.evtTopic
-    add args notes = event_ c "add" (simple ("task add +in " <> unwords args) & reacted ?~ e) \_ -> do
-      runProcess_ (proc "task" ("add" : "+in" : args))
-      for_ notes \n -> runProcess_ (proc "task" ["+LATEST", "annotate", "--", n])
-    -- Not while a pending task already says the same.
-    addOnce same tag task notes = do
+    failed = maybe (show e.correlationId) T.unpack (s.e.content >>= parseMaybe run)
+    add args = event_ c "add" (simple ("task add +in " <> unwords args) & reacted ?~ e) \_ -> do
+      out <- readProcessStdout_ (proc "task" ("rc.verbose=new-uuid" : "add" : "+in" : args))
+      maybe (fail "task add didn't say the new task's uuid") pure . listToMaybe $
+        mapMaybe (fmap (takeWhile (/= '.')) . stripPrefix "Created task ") (lines (LBS8.unpack out))
+    annotate t n = event_ c "annotate" (simple ("task " <> t <> " annotate " <> n) & reacted ?~ e) \_ ->
+      runProcess_ (proc "task" [t, "annotate", "--", n])
+    -- The pending task that's the same, else a new one. Locked, as the same
+    -- problem is often announced many times at once.
+    pendingOr same args k = withFile "/tmp/task-events.lock" AppendMode \h -> do
+      hLock h ExclusiveLock
       pending :: [Task] <- either fail pure . eitherDecode =<< readProcessStdout_ (proc "task" ["status:pending", "export"])
-      unless (any (same . (.description)) pending) (add ["project:control-system", tag, "--", task] notes)
+      k =<< maybe (add ("project:control-system" : args)) (pure . (.uuid)) (find (same . (.description)) pending)
 
 -- | The subject of a mail to todo@mogbit.com.
 todo :: Value -> Parser String
@@ -60,9 +72,9 @@ todo = withObject "mail" \o -> do
   guard ("todo@mogbit.com" `isInfixOf` recipients)
   o .: "subject"
 
--- | Everything wrong, as the dashboard announces a problem.
-problems :: Value -> Parser [String]
-problems = withObject "problem" (.: "problems")
+-- | The run that failed, as the dashboard announces a problem.
+run :: Value -> Parser Text
+run = withObject "problem" (.: "run")
 
-data Task = Task {description :: Text}
+data Task = Task {uuid :: String, description :: Text}
   deriving (Generic, FromJSON)
