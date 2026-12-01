@@ -90,13 +90,13 @@ end
 
 test('fields are lines with their ids hidden, indented under their parent', function()
   vim.cmd.edit('cob://341')
-  eq(lines(), { '/1 Email*: $instanceLabel', '  /2 Confirmed: $[Yes,No]', '/3 Name:' })
+  eq(lines(), { '/1 Email*: $instanceLabel', '/2   Confirmed: $[Yes,No]', '/3 Name:' })
 end)
 
 test('edits and new fields are commands, run after confirming them', function()
   vim.cmd.edit('cob://341')
   set(3, '/3 Name: x')
-  keys('2GoNew+:<esc>')
+  keys('2Go  New+:<esc>')
   eq(write('y'), { 'cobsh -d 341', 'new New --duplicable --after 2', 'field 3 --desc x' })
   eq(commands('341'), { { 'new', 'New', '--duplicable', '--after', '2' }, { 'field', '3', '--desc', 'x' } })
 end)
@@ -157,8 +157,9 @@ end)
 
 test('a field moves under another field, or to the top', function()
   vim.cmd.edit('cob://341')
-  keys('2G<<')
-  keys('Gdd2Gp>>')
+  keys('Gdd2Gp')
+  set(2, '/2 Confirmed: $[Yes,No]')
+  set(3, '/3   Name:')
   eq(write('n'), { 'cobsh -d 341', 'move 2 --after 1', 'move 3 --under 2' })
 end)
 
@@ -174,7 +175,8 @@ end)
 
 test('a field moves into a new field', function()
   vim.cmd.edit('cob://341')
-  keys('GddggOTop:<esc>p>>')
+  keys('GddggOTop:<esc>p')
+  set(2, '/3   Name:')
   eq(write('y'), { 'cobsh -d 341', 'new Top --first', 'move 3 --under <line 1>' })
   eq(commands('341'), { { 'new', 'Top', '--first' }, { 'move', '3', '--under', '100' } })
 end)
@@ -228,6 +230,20 @@ test('a failing command stops the write, saying why', function()
   write('y')
   eq(commands('341'), { { 'field', '3', '--desc', 'x' } })
   eq(notes, { 'cob: Field "New" already exists' })
+end)
+
+test('K shows the field, gi the definition, and keywords are highlighted', function()
+  vim.cmd.edit('cob://341')
+  local function shown(k)
+    keys(k)
+    local title = vim.api.nvim_win_get_config(0).title
+    vim.cmd.close()
+    return title and title[1][1]
+  end
+  eq({ shown('K'), shown('gi') }, { ' Field 1 ', ' Definition 341 ' })
+  eq(commands('341'), { { 'field', '1' }, { 'info' } })
+  local col = lines()[1]:find('$', 1, true)
+  eq(vim.fn.synIDattr(vim.fn.synID(1, col, 1), 'name'), 'CobKeyword')
 end)
 
 print(('%d/%d passed'):format(ran - failed, ran))

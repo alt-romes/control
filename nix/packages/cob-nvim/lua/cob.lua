@@ -93,14 +93,14 @@ local function load(view)
     if f.description:find('\n') then error(('field %s has a multi-line description'):format(f.id), 0) end
     local text = f.name .. (f.mandatory and '*' or '') .. (f.duplicable and '+' or '') .. (f.condition and ' [' .. f.condition .. ']' or '')
       .. ':' .. (f.description == '' and '' or ' ' .. f.description)
-    table.insert(rows, { key = f.id, id = f.id, item = parse(text), text = (' '):rep(2 * f.depth) .. text })
+    table.insert(rows, { id = f.id, item = parse(text), text = (' '):rep(2 * f.depth) .. text })
   end
   return rows
 end
 
 -- An argument as shown: a field made by this write as its line.
 local function show(x)
-  if type(x) == 'table' then return (x.kind == 'new' or x.copy) and ('<line %d>'):format(x.lnum) or x.key end
+  if type(x) == 'table' then return (x.kind == 'new' or x.copy) and ('<line %d>'):format(x.lnum) or x.id end
   return x:match('^[%w-]+$') and x or "'" .. x:gsub("'", [['\'']]) .. "'"
 end
 
@@ -127,7 +127,7 @@ local function plan(ops)
       if url ~= last then
         table.insert(actions, { text = 'cobsh -d ' .. url, hl = 'Title' })
         last, known[url] = url, {}
-        for _, r in ipairs(n.view.rows) do if r.key then known[url][r.key] = true end end
+        for _, r in ipairs(n.view.rows) do if r.id then known[url][r.id] = true end end
       end
       table.insert(actions, {
         text = '  ' .. table.concat(vim.tbl_map(show, args), ' '),
@@ -147,30 +147,19 @@ local function plan(ops)
   return actions, errs
 end
 
+local function definition()
+  local ok, out = pcall(cobsh, def(), { 'info' })
+  if not ok then return vim.notify('cob: ' .. out, vim.log.levels.ERROR) end
+  vlens.float('Definition ' .. def(), out)
+end
+
 function M.setup()
-  vlens.source({
-    scheme = 'cob',
-    nest = 'items',
-    ordered = true,
-    load = load,
-    parse = parse,
-    plan = plan,
-    keymaps = {
-      { 'K', function()
-        local r = vlens.row()
-        if r and r.key then vlens.float('Field ' .. r.key, cobsh(def(), { 'field', r.key })) end
-      end, 'the field' },
-      { 'gi', function() vlens.float('Definition ' .. def(), cobsh(def(), { 'info' })) end, 'the definition' },
-    },
-    help = {
-      'line     Name*+ [condition]: description, where * is mandatory, + duplicable,',
-      '         and the field is shown only when the condition, if any, holds',
-      'new      a line without an id; indented under a field: a subfield',
-      'dd       delete the field, with its subfields',
-      'dd, p    move the field, also under another',
-      'yy, p    a new field like it, with its subfields',
-    },
-    on_buffer = function()
+  vim.api.nvim_create_autocmd('FileType', {
+    group = vim.api.nvim_create_augroup('cob', { clear = true }),
+    pattern = 'cob',
+    callback = function(ev)
+      vim.bo.expandtab, vim.bo.shiftwidth = true, 2
+      vim.keymap.set('n', 'gi', definition, { buffer = ev.buf, desc = 'the definition' })
       vim.cmd([=[
         syntax match CobKeyword /\$\S\+/
         syntax match CobFlags /[*+]\+\ze\%( \[[^\]]*\]\)\=:/
@@ -180,6 +169,15 @@ function M.setup()
         highlight default link CobCondition PreProc
       ]=])
     end,
+  })
+  vlens.source({
+    scheme = 'cob',
+    nest = 'items',
+    ordered = true,
+    load = load,
+    parse = parse,
+    plan = plan,
+    info = function(r) if r.id then return 'Field ' .. r.id, cobsh(def(), { 'field', r.id }) end end,
   })
 end
 

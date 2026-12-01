@@ -42,11 +42,14 @@ end
 
 local function comment(s) return { '  ' .. s, 'Comment' } end
 
+-- `s` as part of an id.
+local function slug(s) return (s:gsub('[^%w._:-]', '-')) end
+
 -- A request a run made, under `indent`: waiting, or sent and read-only.
 local function request(r, indent)
-  local row = { key = ('send %s %d'):format(r.run, r.index), id = r.run:sub(1, 8) .. '.' .. r.index, item = r }
+  local row = { id = r.run:sub(1, 8) .. '.' .. r.index, item = r, topic = r.from, readonly = r.sent ~= nil }
   if r.sent then
-    row.text, row.readonly, row.hl = indent .. '- [x] ' .. r.label, true, 'Comment'
+    row.text, row.hl = indent .. '- [x] ' .. r.label, 'Comment'
     row.virt = { comment('sent ' .. ago(r.sent.at)) }
   else
     row.text, row.virt = indent .. '- [ ] ' .. r.label, { comment(r.from), comment(ago(r.asked)) }
@@ -54,26 +57,29 @@ local function request(r, indent)
   return row
 end
 
-local function problems(rows, ps)
-  for _, p in ipairs(ps or {}) do table.insert(rows, { text = '    ' .. p, hl = 'DiagnosticError' }) end
+-- The problems of the line of id `of`.
+local function problems(rows, of, ps)
+  for i, p in ipairs(ps or {}) do
+    table.insert(rows, { id = of .. '.' .. i, text = '    ' .. p, hl = 'DiagnosticError', readonly = true })
+  end
 end
 
 local function overview()
   local s = get('/api/system')
   local sum = s.summary
   local rows = {
-    { text = ('control: %s · %s · %d bad · %d waiting'):format(sum.connected and 'connected' or 'disconnected', sum.status, sum.bad, sum.waiting),
+    { id = 'status', readonly = true, text = ('control: %s · %s · %d bad · %d waiting'):format(sum.connected and 'connected' or 'disconnected', sum.status, sum.bad, sum.waiting),
       hl = sum.connected and hl[sum.status] or 'DiagnosticError' },
   }
   local function heading(text, place, none, n)
     table.insert(rows, { text = '' })
-    table.insert(rows, { text = text, place = place, hl = 'Title', virt_lines = n == 0 and { { comment(none) } } or nil })
+    table.insert(rows, { id = place, text = text, place = place, hl = 'Title', virt_lines = n == 0 and { { comment(none) } } or nil })
   end
   heading('## Requests', 'requests', 'Nothing asked', #s.requests)
   for _, r in ipairs(s.requests) do table.insert(rows, request(r, '')) end
   heading('## Triggers', 'triggers', 'Nothing to send', #s.actions)
   for _, a in ipairs(s.actions) do
-    table.insert(rows, { key = 'trigger ' .. a.topic, item = a, text = '- [ ] ' .. a.topic, virt = a.last and { comment('sent ' .. ago(a.last.at)) } })
+    table.insert(rows, { id = 'trigger:' .. slug(a.topic), item = a, text = '- [ ] ' .. a.topic, virt = a.last and { comment('sent ' .. ago(a.last.at)) } })
   end
   local nodes = vim.tbl_filter(function(n) return rank[n.status] ~= nil end, s.nodes)
   table.sort(nodes, function(a, b)
@@ -85,27 +91,29 @@ local function overview()
     local virt = { { '  ' } }
     for _, t in ipairs(n.ticks or {}) do table.insert(virt, { '▮', hl[t] or 'Comment' }) end
     if n.latest then vim.list_extend(virt, { comment(n.latest.label or ''), comment(ago(n.latest['end'] or n.latest.start)) }) end
-    table.insert(rows, { key = 'node ' .. n.id, item = n, readonly = true, text = mark[n.status] .. ' ' .. n.id, hl = hl[n.status], virt = virt })
-    problems(rows, n.problems)
+    local id = 'topic:' .. slug(n.id)
+    table.insert(rows, { id = id, item = n, topic = n.id, readonly = true, text = mark[n.status] .. ' ' .. n.id, hl = hl[n.status], virt = virt })
+    problems(rows, id, n.problems)
   end
   return rows
 end
 
 local function topic(t)
   local d = get('/api/topic?topic=' .. vim.uri_encode(t))
-  local rows = { { text = t, hl = 'Title' }, { text = '' } }
+  local rows = { { id = 'title', readonly = true, text = t, hl = 'Title' }, { text = '' } }
   for _, r in ipairs(d.runs) do
+    local id = 'run:' .. r.id:sub(1, 8)
     table.insert(rows, {
-      key = 'run ' .. r.id, id = r.id:sub(1, 8), item = r, readonly = true,
+      id = id, item = r, readonly = true,
       text = mark[r.health] .. ' ' .. (r.label and r.label ~= '' and r.label or r.topic),
       hl = hl[r.health], virt = { comment(ago(r['end'] or r.start)), comment(r.summary or '') },
     })
-    problems(rows, r.problems)
+    problems(rows, id, r.problems)
     for _, s in ipairs(r.sends or {}) do table.insert(rows, request(s, '    ')) end
   end
   if d.log then
-    vim.list_extend(rows, { { text = '' }, { text = '## Log', place = 'log', hl = 'Title' } })
-    for _, l in ipairs(vim.split(vim.trim(d.log), '\n')) do table.insert(rows, { text = l, hl = 'Comment' }) end
+    vim.list_extend(rows, { { text = '' }, { id = 'log', text = '## Log', place = 'log', hl = 'Title' } })
+    for i, l in ipairs(vim.split(vim.trim(d.log), '\n')) do table.insert(rows, { id = 'log.' .. i, text = l, hl = 'Comment', readonly = true }) end
   end
   return rows
 end
@@ -125,7 +133,7 @@ local function plan(ops)
   local function post(text, path, body) table.insert(actions, { text = text, run = function() http('POST', path, body) end }) end
   for _, o in ipairs(ops) do
     local n, it, d = o.node, o.item, o.data
-    local kind = o.key and o.key:match('^%S+')
+    local kind = it and (it.run and 'send' or 'trigger')
     if o.kind == 'create' or o.kind == 'copy' then
       err(n, 'nothing can be added to the dashboard')
     elseif o.kind == 'move' then
@@ -177,29 +185,24 @@ end
 local function open(t) vim.cmd.edit('control://' .. (t or '')) end
 
 function M.setup()
+  vim.api.nvim_create_autocmd('FileType', {
+    group = vim.api.nvim_create_augroup('control', { clear = true }),
+    pattern = 'control',
+    callback = function(ev)
+      vim.keymap.set('n', '<cr>', function()
+        local r = vlens.row()
+        if r and r.topic then open(r.topic) end
+      end, { buffer = ev.buf, desc = 'the topic of the line' })
+      vim.keymap.set('n', '-', function() open() end, { buffer = ev.buf, desc = 'the overview' })
+      watch()
+    end,
+  })
   vlens.source({
     scheme = 'control',
-    nest = 'parts',
     load = load,
     parse = parse,
     plan = plan,
-    on_buffer = watch,
-    keymaps = {
-      { '<cr>', function()
-        local r = vlens.row()
-        local it = r and r.item
-        if it and it.id and r.key:match('^node ') then open(it.id) elseif it and it.from then open(it.from) end
-      end, 'the topic of the line' },
-      { '-', function() open() end, 'the overview' },
-      { 'K', function()
-        local r = vlens.row()
-        if r and r.item then vlens.float(r.key, vim.split(vim.inspect(r.item), '\n')) end
-      end, 'all about the line' },
-    },
-    help = {
-      '[x]      on a waiting request: send it; on a trigger: send it, with what follows its topic',
-      'dd       on a waiting request: dismiss its run',
-    },
+    info = function(r) if r.item then return vim.trim(r.text), vim.split(vim.inspect(r.item), '\n') end end,
   })
 end
 

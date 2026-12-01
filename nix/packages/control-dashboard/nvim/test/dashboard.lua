@@ -115,7 +115,7 @@ test('topics and their problems are read-only', function()
   at('Down for 5m.')
   keys('dd')
   eq(write('y'), nil)
-  eq(errors(), { { 10, 'read-only line edited' } })
+  eq(errors(), { { 11, 'read-only line removed' } })
 end)
 
 test('a request only gets ticked, and nothing is added', function()
@@ -139,7 +139,7 @@ test('a topic shows its runs, with their requests, the same as the overview\'s',
   eq(write('y'), { 'send trigger/ship, as kanjideck/fulfil asked' })
 end)
 
-test('a refusal is reported, and the buffers redrawn', function()
+test('a refusal is reported, and the edits kept', function()
   serve('system.json', system({ vim.tbl_extend('force', ship, { run = 'refused0-1111-2222-3333-444444444444', label = 'refuse' }) }))
   vim.cmd('Control')
   at('refuse')
@@ -149,8 +149,8 @@ test('a refusal is reported, and the buffers redrawn', function()
   vim.notify = function(msg) table.insert(said, msg) end
   write('y')
   vim.notify = notify
-  eq(said, { "control: This trigger doesn't wait to be sent." })
-  eq(vim.bo.modified, false)
+  eq(said, { "control: This trigger doesn't wait to be sent.; nothing written, edits kept" })
+  eq(vim.bo.modified, true)
 end)
 
 test('the buffers are redrawn when the dashboard says something changed', function()
@@ -159,6 +159,16 @@ test('the buffers are redrawn when the dashboard says something changed', functi
   serve('system.json', system({}))
   vim.fn.writefile({ '{"status":"fine"}' }, dir .. '/push')
   eq(vim.wait(3000, function() return not vim.tbl_contains(texts(), '- [ ] Ship 3 orders?') end), true)
+end)
+
+test('K shows all about the line, and <cr> opens its topic', function()
+  vim.cmd('Control')
+  at('Ship 3 orders?')
+  keys('K')
+  eq(vim.api.nvim_win_get_config(0).title[1][1], ' - [ ] Ship 3 orders? ')
+  vim.cmd.close()
+  keys('<cr>')
+  eq(vim.api.nvim_buf_get_name(0), 'control://kanjideck/fulfil')
 end)
 
 print(('%d/%d passed'):format(ran - failed, ran))
