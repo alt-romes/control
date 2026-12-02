@@ -100,7 +100,7 @@ end
 
 -- An argument as shown: a field made by this write as its line.
 local function show(x)
-  if type(x) == 'table' then return (x.kind == 'new' or x.copy) and ('<line %d>'):format(x.lnum) or x.id end
+  if type(x) == 'table' then return x.kind ~= 'item' and ('<line %d>'):format(x.lnum) or x.id end
   return x:match('^[%w-]+$') and x or "'" .. x:gsub("'", [['\'']]) .. "'"
 end
 
@@ -113,7 +113,7 @@ local function plan(ops)
   local actions, errs, last, known = {}, {}, nil, {}
   for _, o in ipairs(ops) do
     local n = o.kind == 'delete' and o.from or o.node
-    local at = o.after and { '--after', o.after } or n.parent and { '--under', n.parent } or { '--first' }
+    local at = n.after and { '--after', n.after } or n.parent and { '--under', n.parent } or { '--first' }
     local new = o.kind == 'create' or o.kind == 'copy'
     local f = new and (o.data or parse(n.text))
     local args = new and vim.list_extend(vim.list_extend({ 'new', f.name }, mods(nil, f)), at)
@@ -125,13 +125,12 @@ local function plan(ops)
       table.insert(errs, { node = n, message = 'a field can\'t move to another definition' })
     elseif not (o.kind == 'edit' and #args == 2) then
       if url ~= last then
-        table.insert(actions, { text = 'cobsh -d ' .. url, hl = 'Title' })
+        table.insert(actions, { text = { { 'cobsh -d ' .. url, 'Title' } } })
         last, known[url] = url, {}
         for _, r in ipairs(n.view.rows) do if r.id then known[url][r.id] = true end end
       end
       table.insert(actions, {
-        text = '  ' .. table.concat(vim.tbl_map(show, args), ' '),
-        hl = o.kind == 'delete' and 'DiagnosticError' or nil,
+        text = { { '  ' .. table.concat(vim.tbl_map(show, args), ' '), o.kind == 'delete' and 'DiagnosticError' or nil } },
         node = new and n or nil,
         run = function(ref)
           cobsh(url, vim.tbl_map(function(x) return type(x) == 'table' and ref(x) or x end, args), o.kind == 'delete' and 'yes\n' or nil)
@@ -172,7 +171,6 @@ function M.setup()
   })
   vlens.source({
     scheme = 'cob',
-    nest = 'items',
     ordered = true,
     load = load,
     parse = parse,

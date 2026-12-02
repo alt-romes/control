@@ -66,7 +66,7 @@ end
 local function keys(k) vim.api.nvim_feedkeys(vim.keycode(k), 'xt', false) end
 local function retype(text)
   local l = vim.api.nvim_get_current_line()
-  vim.api.nvim_set_current_line(l:match('^%s*/%S+ ') .. text)
+  vim.api.nvim_set_current_line(l:match('^/%S+ %s*') .. text)
 end
 local function write(answer)
   pcall(vim.cmd.write)
