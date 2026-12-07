@@ -54,18 +54,19 @@
 
       # style.colors.theme = "melange-light";
       # style.colors.theme = "rose-pine-dawn";
-      # style.colors.theme = "kanso-pearl";
-      style.colors.theme = "groovy-lambda";
+      # style.colors.theme = "groovy-lambda";
+      style.colors.theme = "kanso-pearl";
       # Other options: see colors.nix
 
       # style.fonts.font = "martian-mono";
       # style.fonts.font = "fantasque-sans-mono";
-      style.fonts.font = "victor-mono";
+      # style.fonts.font = "victor-mono";
+      style.fonts.font = "menlo";
       # Other options: ioskeley, iosevka, maple-mono, jetbrains-mono,
       # fira-code, cascadia-code, victor-mono, hack, commit-mono, geist-mono,
       # zed-mono, departure-mono, monaspace-neon, monaspace-argon,
       # monaspace-krypton, monaspace-xenon, monaspace-radon, intel-one-mono,
-      # recursive-mono, martian-mono, mononoki, fantasque-sans-mono, lilex
+      # recursive-mono, martian-mono, mononoki, fantasque-sans-mono, lilex, menlo
 
       # Enable kimai only when agenix secrets are available (skipped in VMs like fukusuke)
       programs.kimai.enable = osConfig ? age && osConfig.age.secrets ? kimai;

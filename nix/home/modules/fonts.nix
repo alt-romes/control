@@ -98,11 +98,14 @@
           ghostty = "Lilex";
           package = pkgs.lilex;
         };
+        menlo = {
+          ghostty = "Menlo";
+        };
       };
 
       font = fontName: fontConf:
         lib.mkIf (config.style.fonts.font == fontName) {
-          home.packages = [ fontConf.package ];
+          home.packages = lib.optional (fontConf ? package) fontConf.package;
           programs.ghostty.settings.font-family = fontConf.ghostty;
           targets.darwin.defaults."com.superlogical.rex" = lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && (config.programs.rex.enable or false)) {
             "Workspace.terminalFontName" = fontConf.ghostty;

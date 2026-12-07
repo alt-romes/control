@@ -322,8 +322,8 @@
               programs.ghostty.settings.theme = themeConf.ghostty;
               programs.nixvim.opts.background = themeConf.background; # "light" or "dark"
               targets.darwin.defaults."com.superlogical.rex" = lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && (config.programs.rex.enable or false)) {
-                "Workspace.lightThemeID" = themeConf.rex;
-                "Workspace.darkThemeID" = themeConf.rex;
+                "Workspace.appearance" = themeConf.background;
+                "Workspace.${themeConf.background}ThemeID" = themeConf.rex;
               };
             };
             vim1 = if themeConf ? vim then {
