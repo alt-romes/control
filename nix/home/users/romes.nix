@@ -54,11 +54,12 @@
       # style.colors.theme = "melange-light";
       # style.colors.theme = "rose-pine-dawn";
       # style.colors.theme = "kanso-pearl";
-      style.colors.theme = "groovy-lambda";
+      style.colors.theme = "groovy-lambda-light";
       # Other options: see colors.nix
 
       # style.fonts.font = "martian-mono";
-      style.fonts.font = "fantasque-sans-mono";
+      # style.fonts.font = "fantasque-sans-mono";
+      style.fonts.font = "victor-mono";
       # Other options: ioskeley, iosevka, maple-mono, jetbrains-mono,
       # fira-code, cascadia-code, victor-mono, hack, commit-mono, geist-mono,
       # zed-mono, departure-mono, monaspace-neon, monaspace-argon,

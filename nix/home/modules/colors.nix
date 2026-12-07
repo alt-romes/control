@@ -194,41 +194,7 @@
           ghostty = "Alabaster";
         };
         # https://github.com/sheaf/groovy-lambda
-        groovy-lambda = {
-          vim = "gruvbox-material";
-          background = "dark";
-          ghostty = "Gruvbox Material Dark";
-          extraSettings.programs.nixvim = {
-            colorschemes.gruvbox-material.settings = {
-              foreground = "material";
-              background = "medium";
-            };
-            highlightOverride = groovyLambdaHighlights;
-            extraFiles."queries/haskell/highlights.scm".text = ''
-              ;; extends
-
-              ["::" "->" "=>" "=" "|" "<-" "\\" ".." "."] @keyword.operator
-
-              (module "." @module)
-
-              (as "@" @operator.as_pattern)
-
-              (type_application "@" @operator.type_application)
-
-              [
-                (type/variable)
-                (type_params (variable))
-                (quantified_variables (variable))
-              ] @type.parameter
-
-              (label) @label
-            '';
-          };
-        };
-      };
-
-      groovyLambdaHighlights =
-        let
+        groovy-lambda = groovyLambda "dark" "Gruvbox Material Dark" {
           fg = "#D4BFA0";
           comment = "#7E6B5F";
           punctuation = "#D4BE98";
@@ -244,6 +210,59 @@
           preproc = "#9B84DA";
           label = "#8BBBC2";
           tyapp = "#B3DDF5";
+        };
+        groovy-lambda-light = groovyLambda "light" "Gruvbox Material Light" {
+          fg = "#654735";
+          comment = "#928374";
+          punctuation = "#654735";
+          operator = "#5F6A28";
+          constant = "#946000";
+          literal = "#5C6A72";
+          escape = "#7F6600";
+          keyword = "#B23C3C";
+          type = "#3A6596";
+          variable = "#41709E";
+          module = "#46723A";
+          function = "#2F7569";
+          preproc = "#7558B0";
+          label = "#2F7680";
+          tyapp = "#2B6F9E";
+        };
+      };
+
+      groovyLambda = background: ghostty: palette: {
+        vim = "gruvbox-material";
+        inherit background ghostty;
+        extraSettings.programs.nixvim = {
+          colorschemes.gruvbox-material.settings = {
+            foreground = "material";
+            background = "medium";
+          };
+          highlightOverride = groovyLambdaHighlights palette;
+          extraFiles."queries/haskell/highlights.scm".text = ''
+            ;; extends
+
+            ["::" "->" "=>" "=" "|" "<-" "\\" ".." "."] @keyword.operator
+
+            (module "." @module)
+
+            (as "@" @operator.as_pattern)
+
+            (type_application "@" @operator.type_application)
+
+            [
+              (type/variable)
+              (type_params (variable))
+              (quantified_variables (variable))
+            ] @type.parameter
+
+            (label) @label
+          '';
+        };
+      };
+
+      groovyLambdaHighlights = { fg, comment, punctuation, operator, constant, literal, escape, keyword, type, variable, module, function, preproc, label, tyapp }:
+        let
           groups = colour: style: names: lib.genAttrs names (_: { fg = colour; } // style);
         in lib.mergeAttrsList [
           (groups comment {} [ "Comment" "@comment" "@comment.documentation" ])
