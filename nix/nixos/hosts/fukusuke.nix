@@ -121,8 +121,13 @@
         # 32-bit multilib on aarch64, so build it with the plain stdenv instead.
         (rr.override { gccMultiStdenv = stdenv; })
         # lldb clangd llvm
+        # Rex server, reached from the host over ssh (see run-linux-vm)
+        inputs.rex.packages.${pkgs.stdenv.hostPlatform.system}.default
       ];
     };
+
+    # Keep the Rex server and its sessions running between ssh logins
+    users.users.romes.linger = true;
 
     services.getty.autologinUser = "romes";
   

@@ -33,8 +33,9 @@
           # The build runs in the FOREGROUND so its (often long and
           # error-prone) nix output is visible -- if evaluation or the build
           # fails, you see exactly why and we bail out instead of hanging.
-          # Only the actual VM run is sent to a detached tmux window; since the
-          # runner is already built by then, `nix run` starts instantly.
+          # Only the actual VM run is sent to a background Rex tab (or a detached
+          # tmux window outside Rex); since the runner is already built by then,
+          # `nix run` starts instantly. In Rex, the VM becomes the host fukusuke.
           run-linux-vm() {
             local flake='/Users/romes/control/.?submodules=1#fukusuke-vm'
             local ip_file=/Users/romes/control/vms/fukusuke/ip
@@ -48,11 +49,17 @@
               return 1
             fi
 
-            echo "==> Build OK. Launching VM in tmux session 'microvm'..."
-            ${pkgs.tmux}/bin/tmux new -s microvm -d 2>/dev/null
-            ${pkgs.tmux}/bin/tmux new-window -t microvm: -n vm-console "exec nix run '$flake'"
-
-            echo "    Attach to the console with: tmux attach -t microvm"
+            local console='tmux attach -t microvm'
+            if [ -n "$REX_BIN_DIR" ]; then
+              echo "==> Build OK. Launching VM in a background Rex tab..."
+              "$REX_BIN_DIR/rex" run --focus=false -- nix run "$flake" >/dev/null || return 1
+              console='its Rex tab'
+            else
+              echo "==> Build OK. Launching VM in tmux session 'microvm'..."
+              ${pkgs.tmux}/bin/tmux new -s microvm -d 2>/dev/null
+              ${pkgs.tmux}/bin/tmux new-window -t microvm: -n vm-console "exec nix run '$flake'"
+              echo "    Attach to the console with: $console"
+            fi
 
             echo "==> Waiting for VM to update IP at $ip_file..."
             local waited=0
@@ -66,13 +73,20 @@
               if [ "$waited" -ge 600 ]; then
                 echo "==> Timed out (120s) waiting for the VM IP." >&2
                 echo "    The VM likely failed to boot -- inspect the console:" >&2
-                echo "      tmux attach -t microvm" >&2
+                echo "      $console" >&2
                 return 1
               fi
             done
 
-            echo "==> VM is up. Connect with agent forwarding (-A):"
-            echo "  ssh -A $(cat "$ip_file")"
+            local ip=$(cat "$ip_file")
+            if [ -n "$REX_BIN_DIR" ]; then
+              local rex="$REX_BIN_DIR/rex"
+              "$rex" hosts edit fukusuke --endpoint "ssh://romes@$ip" 2>/dev/null \
+                || "$rex" hosts add fukusuke "ssh://romes@$ip" || return 1
+              echo "==> VM is up, as the Rex host fukusuke (ssh://romes@$ip)."
+            fi
+            echo "==> Connect with agent forwarding (-A):"
+            echo "  ssh -A $ip"
           }
         ''
         ];
