@@ -20,9 +20,8 @@
             edit. All changes should fit in the module holistically, rather than
             being `sed`ed in without consideration for the context in which the
             edit is being done relative to the rest of the module contents.
-          - Use --no-ext-diff when viewing git diffs; use --no-gpg-sign to
-            commit; prefer using my own words adapted from the prompt as the
-            commit message.
+          - Use --no-gpg-sign to commit; prefer using my own words adapted
+            from the prompt as the commit message.
         '';
 
       taTaskrc = pkgs.writeText "ta-taskrc" ''

@@ -41,8 +41,8 @@
         alias.cm = "commit -m";
         alias.d = "diff";
         alias.ds = "diff --staged";
-        alias.dx = "diff --no-ext-diff";
-        alias.dsx = "diff --staged --no-ext-diff";
+        alias.difft = "-c diff.external=difft diff";
+        alias.hunk = "-c pager.diff=\"hunk pager\" diff";
         alias.pfwl = "push --force-with-lease";
         alias.s = "status";
         alias.rp = "restore -p";
@@ -87,10 +87,11 @@
       };
     };
 
-    programs.difftastic = {
+    programs.difftastic.enable = true;
+
+    programs.delta = {
       enable = true;
-      git.enable = true;
-      git.mode = "both";
+      enableGitIntegration = true;
     };
 
   };
