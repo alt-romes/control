@@ -652,11 +652,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796146382,
-        "narHash": "sha256-uJh5/gOBoO8xQMKFiDlYwxcjuRfM1kuaxTY49BpN1P4=",
+        "lastModified": 1796382594,
+        "narHash": "sha256-ud9ip0eviPDXWfmGlnB+4gIOC7AsCGeNWaL9Cqk7mqY=",
         "ref": "refs/heads/master",
-        "rev": "678ac73c54ecda810b12a5a71f6d296a083031f7",
-        "revCount": 14,
+        "rev": "69029851c32152857d7208b6ffa8f8e178213683",
+        "revCount": 19,
         "type": "git",
         "url": "ssh://git@github.com/alt-romes/vlens.nvim"
       },
