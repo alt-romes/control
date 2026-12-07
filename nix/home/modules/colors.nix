@@ -193,7 +193,77 @@
           background = "light";
           ghostty = "Alabaster";
         };
+        # https://github.com/sheaf/groovy-lambda
+        groovy-lambda = {
+          vim = "gruvbox-material";
+          background = "dark";
+          ghostty = "Gruvbox Material Dark";
+          extraSettings.programs.nixvim = {
+            colorschemes.gruvbox-material.settings = {
+              foreground = "material";
+              background = "medium";
+            };
+            highlightOverride = groovyLambdaHighlights;
+            extraFiles."queries/haskell/highlights.scm".text = ''
+              ;; extends
+
+              ["::" "->" "=>" "=" "|" "<-" "\\" ".." "."] @keyword.operator
+
+              (module "." @module)
+
+              (as "@" @operator.as_pattern)
+
+              (type_application "@" @operator.type_application)
+
+              [
+                (type/variable)
+                (type_params (variable))
+                (quantified_variables (variable))
+              ] @type.parameter
+
+              (label) @label
+            '';
+          };
+        };
       };
+
+      groovyLambdaHighlights =
+        let
+          fg = "#D4BFA0";
+          comment = "#7E6B5F";
+          punctuation = "#D4BE98";
+          operator = "#A3D349";
+          constant = "#CCA143";
+          literal = "#97A2A7";
+          escape = "#CCC370";
+          keyword = "#CC524B";
+          type = "#6B95C5";
+          variable = "#82AED8";
+          module = "#73A36C";
+          function = "#66A89D";
+          preproc = "#9B84DA";
+          label = "#8BBBC2";
+          tyapp = "#B3DDF5";
+          groups = colour: style: names: lib.genAttrs names (_: { fg = colour; } // style);
+        in lib.mergeAttrsList [
+          (groups comment {} [ "Comment" "@comment" "@comment.documentation" ])
+          (groups punctuation {} [ "Delimiter" "@punctuation.bracket" "@punctuation.delimiter" ])
+          (groups operator {} [ "Operator" "@operator" ])
+          (groups constant {} [ "Constant" "@constant" "@constructor" "@variable.member" "@operator.as_pattern" ])
+          (groups literal {} [ "String" "Character" "Number" "Float" "Boolean" "@string" "@character" "@number" "@number.float" "@boolean" ])
+          (groups escape {} [ "SpecialChar" "@string.escape" ])
+          (groups keyword {} [ "Keyword" "Statement" "Conditional" "Repeat" "Include" "@keyword" "@keyword.conditional" "@keyword.import" "@keyword.repeat" "@keyword.exception" "@keyword.return" "@keyword.function" ])
+          (groups keyword { bold = true; } [ "@keyword.operator" ])
+          (groups keyword { italic = true; } [ "@keyword.repeat.haskell" ])
+          (groups type {} [ "Type" "@type" "@type.builtin" ])
+          (groups variable { italic = true; } [ "@type.parameter" ])
+          (groups module {} [ "@module" ])
+          (groups function {} [ "Function" "@function" "@function.call" "@function.method" ])
+          (groups fg {} [ "@variable.haskell" "@variable.parameter.haskell" "@function.call.haskell" ])
+          (groups preproc { bold = true; } [ "PreProc" "@keyword.directive" ])
+          (groups label {} [ "@label" ])
+          (groups tyapp {} [ "@operator.type_application" ])
+        ];
 
       theme = themeName: themeConf:
         let base = {
