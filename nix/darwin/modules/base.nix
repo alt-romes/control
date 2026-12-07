@@ -157,6 +157,7 @@
       openssh.authorizedKeys.keys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIKdREVP76ISSwCnKzqMCeaMwgETLtnKqWPF7ORZSReZ"
         "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBLE1i0MvrzHQuGhOi90vXuZFoMjQ1EtP86tjE4HVB2vJG7QMJk4uivKfY503DGUvcvBsEH6JWYUCttcNGckO4R8=" # Macmini key iPhone Termius
+        "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBCz7La8G7qGTqcXZgyF+QHKvX27CHoPRz7dcBFDooNu4GX3T7F8bBqjG3iug5lVXzrPucZ8/kI8Sg71sCKixAeQ= rex@iPhone" # Rex @iPhone
       ];
     };
 
