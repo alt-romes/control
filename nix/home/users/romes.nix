@@ -85,6 +85,10 @@
 
       xdg.configFile."hunk/config.toml".text = ''
         theme = "terminal"
+
+        [keybindings]
+        "hunk.review.stepDown" = ["down", "j", "ctrl+e"]
+        "hunk.review.stepUp" = ["up", "k", "ctrl+y"]
       '';
 
       xdg.configFile."matterhorn/config.ini" =lib.mkIf (osConfig ? age && osConfig.age.secrets ? wt-mattermost-token) {
