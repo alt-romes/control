@@ -83,6 +83,10 @@
         source = config.lib.file.mkOutOfStoreSymlink osConfig.age.secrets.gitlab-haskell.path;
       };
 
+      xdg.configFile."hunk/config.toml".text = ''
+        theme = "terminal"
+      '';
+
       xdg.configFile."matterhorn/config.ini" =lib.mkIf (osConfig ? age && osConfig.age.secrets ? wt-mattermost-token) {
         text = ''
           [mattermost]
