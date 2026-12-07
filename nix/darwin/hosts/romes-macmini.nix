@@ -154,8 +154,20 @@
   
           # Xperiments
           "claude"
+
+          # Development
+          { name = "android-studio"; args.appdir = "/Volumes/ROMES_BLACK/Applications"; }
       ];
     };
+
+    # Android SDK, AVDs and Gradle caches live on the external drive too
+    home-manager.users.romes.home.file =
+      let ext = p: config.home-manager.users.romes.lib.file.mkOutOfStoreSymlink "/Volumes/ROMES_BLACK/Android/${p}";
+      in {
+        "Library/Android".source = ext "Library-Android";
+        ".android".source        = ext "dot-android";
+        ".gradle".source         = ext "dot-gradle";
+      };
 
     environment.systemPackages = [
        pkgs.iina   # video player
