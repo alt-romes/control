@@ -5,21 +5,25 @@
         oxocarbon = {
           vim = "oxocarbon";
           ghostty = "oxocarbon";
+          rex = "charcoal-atelier";
           background = "dark";
         };
         ayu-light = {
           vim = "ayu";
           background = "light";
           ghostty = "Ayu Light";
+          rex = "alpine-milk";
         };
         ayu-dark = {
           vim = "ayu";
           background = "dark";
           ghostty = "Ayu";
+          rex = "polar-aurora";
         };
         everforest = {
           vim = "everforest";
           ghostty = "Everforest Dark Hard";
+          rex = "sonoran-dusk";
           background = "dark";
           extraSettings = {
             programs.nixvim.colorschemes.everforest.settings.background = "hard";
@@ -29,72 +33,85 @@
           vim-colorscheme = "blue";
           background = "dark";
           ghostty = "Hot Dog Stand";
+          rex = "whitby-bay";
         };
         github = {
           vim = "github-theme";
           vim-colorscheme = "github_light_default";
           background = "light";
           ghostty = "GitHub";
+          rex = "alpine-milk";
         };
         kanagawa = {
           vim = "kanagawa";
           vim-colorscheme = "kanagawa-dragon";
           background = "dark";
           ghostty = "Kanagawa Dragon";
+          rex = "charcoal-atelier";
         };
         gruvbox-light = {
           vim = "gruvbox";
           background = "light";
           ghostty = "Gruvbox Light";
+          rex = "buttercream-diner";
         };
         gruvbox-dark = {
           vim = "gruvbox";
           background = "dark";
           ghostty = "Gruvbox Dark";
+          rex = "sonoran-dusk";
         };
         catppuccin = {
           vim = "catppuccin";
           vim-colorscheme = "catppuccin-mocha";
           background = "dark";
           ghostty = "Catppuccin Mocha";
+          rex = "ink-meridian";
         };
         tokyonight = {
           vim = "tokyonight";
           vim-colorscheme = "tokyonight-night";
           background = "dark";
           ghostty = "TokyoNight Night";
+          rex = "ink-meridian";
         };
         rose-pine = {
           vim = "rose-pine";
           background = "dark";
           ghostty = "Rose Pine";
+          rex = "ink-meridian";
         };
         nord = {
           vim = "nord";
           background = "dark";
           ghostty = "Nord";
+          rex = "midnight-tundra";
         };
         catppuccin-latte = {
           vim = "catppuccin";
           vim-colorscheme = "catppuccin-latte";
           background = "light";
           ghostty = "Catppuccin Latte";
+          rex = "lavender-postcard";
         };
         rose-pine-dawn = {
           vim = "rose-pine";
           vim-colorscheme = "rose-pine-dawn";
           background = "light";
           ghostty = "Rose Pine Dawn";
+          rex = "coastal-linen";
         };
         tokyonight-day = {
           vim = "tokyonight";
           vim-colorscheme = "tokyonight-day";
           background = "light";
           ghostty = "TokyoNight Day";
+          rex = "lavender-postcard";
         };
         everforest-light = {
           vim = "everforest";
           ghostty = "Everforest Light Med";
+          rex = "coastal-linen";
           background = "light";
         };
         github-light-high-contrast = {
@@ -102,55 +119,65 @@
           vim-colorscheme = "github_light_high_contrast";
           background = "light";
           ghostty = "GitHub Light High Contrast";
+          rex = "merino-light";
         };
         kanagawa-lotus = {
           vim = "kanagawa";
           vim-colorscheme = "kanagawa-lotus";
           background = "light";
           ghostty = "Kanagawa Lotus";
+          rex = "coastal-linen";
         };
         dayfox = {
           vim = "nightfox";
           vim-colorscheme = "dayfox";
           background = "light";
           ghostty = "Dayfox";
+          rex = "lavender-postcard";
         };
         dawnfox = {
           vim = "nightfox";
           vim-colorscheme = "dawnfox";
           background = "light";
           ghostty = "Dawnfox";
+          rex = "coastal-linen";
         };
         melange-light = {
           vim = "melange";
           background = "light";
           ghostty = "Melange Light";
+          rex = "peach-veranda";
         };
         modus-operandi = {
           vim = "modus";
           background = "light";
           ghostty = "Modus Operandi";
+          rex = "ivory-gallery";
         };
         gruvbox-material-light = {
           vim = "gruvbox-material";
           background = "light";
           ghostty = "Gruvbox Material Light";
+          rex = "buttercream-diner";
         };
         nord-light = {
           vim = "nord";
           background = "light";
           ghostty = "Nord Light";
+          rex = "coastal-linen";
         };
         github-light = {
           vim = "github-theme";
           vim-colorscheme = "github_light_default";
           background = "light";
           ghostty = "GitHub Light Default";
+          rex = "merino-light";
         };
         gruvbox-light-hard = {
           vim = "gruvbox";
           background = "light";
           ghostty = "Gruvbox Light Hard";
+          rex = "buttercream-diner";
           extraSettings = {
             programs.nixvim.colorschemes.gruvbox.settings.contrast = "hard";
           };
@@ -159,6 +186,7 @@
           vim = "modus";
           background = "light";
           ghostty = "Modus Operandi Tinted";
+          rex = "ivory-gallery";
           extraSettings = {
             programs.nixvim.colorschemes.modus.settings.variants.modus_operandi = "tinted";
           };
@@ -168,33 +196,38 @@
           vim-colorscheme = "zenbones";
           background = "light";
           ghostty = "Zenbones Light";
+          rex = "newsprint-fog";
         };
         seoulbones = {
           vim-plugins = [ "zenbones-nvim" "lush-nvim" ];
           vim-colorscheme = "seoulbones";
           background = "light";
           ghostty = "Seoulbones Light";
+          rex = "newsprint-fog";
         };
         neobones = {
           vim-plugins = [ "zenbones-nvim" "lush-nvim" ];
           vim-colorscheme = "neobones";
           background = "light";
           ghostty = "Neobones Light";
+          rex = "orchard-breeze";
         };
         kanso-pearl = {
           vim-plugins = [ "kanso-nvim" ];
           vim-colorscheme = "kanso-pearl";
           background = "light";
           ghostty = "Kanso Pearl";
+          rex = "newsprint-fog";
         };
         alabaster = {
           vim-plugins = [ "alabaster-nvim" ];
           vim-colorscheme = "alabaster";
           background = "light";
           ghostty = "Alabaster";
+          rex = "ivory-gallery";
         };
         # https://github.com/sheaf/groovy-lambda
-        groovy-lambda = groovyLambda "dark" "Gruvbox Material Dark" {
+        groovy-lambda = groovyLambda "dark" "Gruvbox Material Dark" "sonoran-dusk" {
           fg = "#D4BFA0";
           comment = "#7E6B5F";
           punctuation = "#D4BE98";
@@ -211,7 +244,7 @@
           label = "#8BBBC2";
           tyapp = "#B3DDF5";
         };
-        groovy-lambda-light = groovyLambda "light" "Gruvbox Material Light" {
+        groovy-lambda-light = groovyLambda "light" "Gruvbox Material Light" "buttercream-diner" {
           fg = "#654735";
           comment = "#928374";
           punctuation = "#654735";
@@ -230,9 +263,9 @@
         };
       };
 
-      groovyLambda = background: ghostty: palette: {
+      groovyLambda = background: ghostty: rex: palette: {
         vim = "gruvbox-material";
-        inherit background ghostty;
+        inherit background ghostty rex;
         extraSettings.programs.nixvim = {
           colorschemes.gruvbox-material.settings = {
             foreground = "material";
@@ -288,6 +321,10 @@
         let base = {
               programs.ghostty.settings.theme = themeConf.ghostty;
               programs.nixvim.opts.background = themeConf.background; # "light" or "dark"
+              targets.darwin.defaults."com.superlogical.rex" = lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && (config.programs.rex.enable or false)) {
+                "Workspace.lightThemeID" = themeConf.rex;
+                "Workspace.darkThemeID" = themeConf.rex;
+              };
             };
             vim1 = if themeConf ? vim then {
               programs.nixvim.colorschemes.${themeConf.vim}.enable = true;

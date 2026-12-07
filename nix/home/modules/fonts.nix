@@ -104,6 +104,9 @@
         lib.mkIf (config.style.fonts.font == fontName) {
           home.packages = [ fontConf.package ];
           programs.ghostty.settings.font-family = fontConf.ghostty;
+          targets.darwin.defaults."com.superlogical.rex" = lib.mkIf (pkgs.stdenv.hostPlatform.isDarwin && (config.programs.rex.enable or false)) {
+            "Workspace.terminalFontName" = fontConf.ghostty;
+          };
         };
     in
     {
