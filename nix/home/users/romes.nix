@@ -37,6 +37,7 @@
         self.homeModules.satisago
         self.homeModules.git
         self.homeModules.zsh
+        self.homeModules.rex
 
         # More
         self.homeModules.ghc
@@ -230,6 +231,8 @@
         enable = true;
         enableZshIntegration = true;
       };
+
+      programs.rex.enable = true;
 
       programs.tmux = {
         enable = true;
