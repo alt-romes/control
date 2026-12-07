@@ -84,7 +84,6 @@
       vmHostPackages = inputs.nixpkgs.legacyPackages.aarch64-darwin;
     };
   
-    boot.initrd.systemd.enable = true;
     # Disable SME/SVE support because they are causing bugs with lldb and gdb in VM
     boot.kernelParams = [ "arm64.nosve" "arm64.nosme" ];
   
