@@ -53,9 +53,9 @@
       # My modules
 
       # style.colors.theme = "melange-light";
-      # style.colors.theme = "rose-pine-dawn";
+      style.colors.theme = "rose-pine-dawn";
       # style.colors.theme = "groovy-lambda";
-      style.colors.theme = "kanso-pearl";
+      # style.colors.theme = "kanso-pearl";
       # Other options: see colors.nix
 
       # style.fonts.font = "martian-mono";
