@@ -25,7 +25,7 @@ import Data.Text (Text)
 import qualified Data.Text as T
 import qualified Data.Text.Encoding as T
 import qualified Data.Text.IO as T
-import Data.Time (diffUTCTime, getCurrentTime)
+import Data.Time (addUTCTime, diffUTCTime, getCurrentTime)
 import Data.UUID (UUID)
 import GHC.Generics (Generic)
 import Lucid (renderBS)
@@ -154,8 +154,9 @@ judge env = getCurrentTime >>= go Nothing
   where
     go before seen = do
       now <- getCurrentTime
-      -- A second that took this long was the computer sleeping.
-      when (diffUTCTime now seen > 30) $ atomically (modifyTVar' env.st \s -> s {awake = now, slept = take 100 ((seen, now) : s.slept)})
+      -- A second that took this long was the computer sleeping, and what
+      -- happened meanwhile takes up to a minute to reach us after it wakes.
+      when (diffUTCTime now seen > 30) $ atomically (modifyTVar' env.st \s -> s {awake = now, slept = take 100 ((seen, addUTCTime 60 now) : s.slept)})
       s <- readTVarIO env.st
       let is = judged now s
       atomically (writeTVar env.view (encode (summarise s is)))
