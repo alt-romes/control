@@ -167,6 +167,7 @@
         pkgs.cloc
         pkgs.fd
         pkgs.hunk # review diffs, also with agents: hunk diff --watch
+        pkgs.bat
         pkgs.haskellPackages.pretty-show # ppsh
         matterhorn # mattermost TUI client
 
