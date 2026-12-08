@@ -26,7 +26,7 @@
           end
 
           rex.bind("ctrl+b>c", "client.tab.new")
-          rex.bind("ctrl+b>shift+7", "client.tab.close")
+          rex.bind("ctrl+b>shift+6", "client.tab.close")
           rex.bind("ctrl+b>,", "client.tab.rename")
           rex.bind("ctrl+b>ctrl+,", "client.tab.rename")
           rex.bind("ctrl+b>n", "client.tab.next")
@@ -40,10 +40,10 @@
 
           rex.bind("ctrl+b>s", "session.switch")
           rex.bind("ctrl+b>shift+4", "session.rename")
-          rex.bind("ctrl+b>shift+9", "session.previous")
-          rex.bind("ctrl+b>shift+0", "session.next")
+          rex.bind("ctrl+b>shift+8", "session.previous")
+          rex.bind("ctrl+b>shift+9", "session.next")
 
-          rex.bind("ctrl+b>shift+;", "client.palette.toggle")
+          rex.bind("ctrl+b>shift+.", "client.palette.toggle")
 
           rex.bind("ctrl+b>[", "pane.copy_mode.enter")
           rex.bind("ctrl+b>shift+v", "pane.copy_mode.enter")
