@@ -85,11 +85,11 @@
     "cob-hs": {
       "flake": false,
       "locked": {
-        "lastModified": 1795996516,
-        "narHash": "sha256-Wc9FsAk4b9NPPUfI13VzGXfH7Vb6yZyl4A7MTzMbzss=",
+        "lastModified": 1796592008,
+        "narHash": "sha256-1022jmSicuejruF+3GL0MlX0OIJ+DUtDANDUyOHDvvI=",
         "owner": "alt-romes",
         "repo": "cob-hs",
-        "rev": "17f3ba941553daafc1f19fa0a86f9d2cfad00cca",
+        "rev": "626acb116d8b556d5e346536c26ac25100f87e01",
         "type": "github"
       },
       "original": {
@@ -368,11 +368,11 @@
     "kanjideck-fulfillment": {
       "flake": false,
       "locked": {
-        "lastModified": 1795906190,
-        "narHash": "sha256-OT/6t5DF2jS8s0H6UxuUVtOgPfNryBEhqcDk399jTY8=",
+        "lastModified": 1796590520,
+        "narHash": "sha256-4xh/JpFkIpmaJ0dqDWeOG8oFtDAuwQkAYn4c/f7FlqI=",
         "ref": "refs/heads/master",
-        "rev": "dbc169627196f0e7967418f7d6b3ab94a1e01d14",
-        "revCount": 163,
+        "rev": "31775eff1138fc8fa1b3b56162ad5e18be03d4f7",
+        "revCount": 169,
         "type": "git",
         "url": "ssh://git@github.com/alt-romes/kanjideck-fulfillment"
       },
