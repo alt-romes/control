@@ -129,6 +129,11 @@
     # Keep the Rex server and its sessions running between ssh logins
     users.users.romes.linger = true;
 
+    # See the xterm-256color note in base.nix
+    home-manager.users.romes.home.file.".terminfo/x/xterm-rex".source = pkgs.runCommand "xterm-rex" { } ''
+      cp ${inputs.rex.packages.${pkgs.stdenv.hostPlatform.system}.default}/share/terminfo/x/xterm-rex $out
+    '';
+
     services.getty.autologinUser = "romes";
   
     # environment.etc."motd".text = ''

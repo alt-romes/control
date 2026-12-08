@@ -33,7 +33,7 @@
           # The build runs in the FOREGROUND so its (often long and
           # error-prone) nix output is visible -- if evaluation or the build
           # fails, you see exactly why and we bail out instead of hanging.
-          # Only the actual VM run is sent to a background Rex tab (or a detached
+          # Only the actual VM run is sent to a Rex split (or a detached
           # tmux window outside Rex); since the runner is already built by then,
           # `nix run` starts instantly. In Rex, the VM becomes the host fukusuke.
           run-linux-vm() {
@@ -51,9 +51,9 @@
 
             local console='tmux attach -t microvm'
             if [ -n "$REX_BIN_DIR" ]; then
-              echo "==> Build OK. Launching VM in a background Rex tab..."
-              "$REX_BIN_DIR/rex" run --focus=false -- nix run "$flake" >/dev/null || return 1
-              console='its Rex tab'
+              echo "==> Build OK. Launching VM in a Rex split..."
+              "$REX_BIN_DIR/rex" run --split=right --focus=false --label fukusuke-vm -- nix run "$flake" >/dev/null || return 1
+              console='the fukusuke-vm Rex block'
             else
               echo "==> Build OK. Launching VM in tmux session 'microvm'..."
               ${pkgs.tmux}/bin/tmux new -s microvm -d 2>/dev/null
