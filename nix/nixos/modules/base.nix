@@ -54,7 +54,10 @@
       };
       # part of this ^^
       home.file.".terminfo/x/xterm-ghostty".source = "${pkgs.ghostty.terminfo}/share/terminfo/x/xterm-ghostty";
-      home.file.".terminfo/x/xterm-256color".source = "${pkgs.ncurses}/share/terminfo/x/xterm-256color";
+      # ncurses' terminfo/x clashes with terminfo/X on a case-insensitive (macOS-shared) store
+      home.file.".terminfo/x/xterm-256color".source = pkgs.runCommand "xterm-256color" { } ''
+        cp ${pkgs.ncurses}/share/terminfo/x/xterm-256color $out
+      '';
     };
   
     programs.zsh.enable = true;
