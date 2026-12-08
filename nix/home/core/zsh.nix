@@ -107,6 +107,17 @@
         enableCompletion = true;
       };
 
+      # The microVM (see run-linux-vm) regenerates its ssh host keys on every
+      # boot, and vfkit's NAT reuses the same addresses across boots.
+      programs.ssh.settings = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+        # builtin subnet for virtualization on macOS
+        "192.168.64.*" = {
+          StrictHostKeyChecking = "no";
+          UserKnownHostsFile = "/dev/null";
+          LogLevel = "ERROR";
+        };
+      };
+
       # Shell-agnostic aliases: home-manager emits these into every enabled
       # shell (zsh AND bash), so a single definition works in `nix-shell` too.
       home.shellAliases = {
