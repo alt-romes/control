@@ -10,9 +10,10 @@ in
 {
   # The VM as a launchd agent, neither run at load nor kept alive.
   # It runs whatever `run-linux-vm` last built into vms/fukusuke-runner.
+  # vfkit's stdio console needs a tty, which `script` provides.
   flake.darwinModules.fukusuke-vm = {
     launchd.user.agents.fukusuke-vm.serviceConfig = {
-      ProgramArguments = [ "/Users/romes/control/vms/fukusuke-runner/bin/microvm-run" ];
+      ProgramArguments = [ "/usr/bin/script" "-q" "/dev/null" "/Users/romes/control/vms/fukusuke-runner/bin/microvm-run" ];
       WorkingDirectory = "/Users/romes/control/vms";
       StandardOutPath = "/tmp/org.romes.fukusuke-vm.out.log";
       StandardErrorPath = "/tmp/org.romes.fukusuke-vm.err.log";
@@ -47,7 +48,7 @@ in
         }
 
         stop-linux-vm() {
-          (cd /Users/romes/control/vms && ./fukusuke-runner/bin/microvm-shutdown)
+          curl -s --unix-socket /Users/romes/control/vms/fukusuke-vm.sock -X POST -d '{"state":"Stop"}' http://localhost/vm/state
         }
       '';
     };
