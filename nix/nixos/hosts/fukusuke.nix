@@ -1,10 +1,58 @@
 # Linux machine named 福助
 # microvm.nix using vfkit (with Rosetta support)
-# Run VM using `nix run .#fukusuke-vm` `run-linux-vm`
-# Login with `ssh -A 127.0.0.1 -p 2222`
-#   (port 2222 is mapped to VM's 22, -A forwards the SSH agent)
+# Start and stop with `run-linux-vm` and `stop-linux-vm`
+# Login with `ssh fukusuke`
 { self, inputs, ... }:
+let
+  ip = "192.168.64.200";
+  mac = "02:00:00:01:01:08";
+in
 {
+  # The VM as a launchd agent, neither run at load nor kept alive.
+  # It runs whatever `run-linux-vm` last built into vms/fukusuke-runner.
+  flake.darwinModules.fukusuke-vm = {
+    launchd.user.agents.fukusuke-vm.serviceConfig = {
+      ProgramArguments = [ "/Users/romes/control/vms/fukusuke-runner/bin/microvm-run" ];
+      WorkingDirectory = "/Users/romes/control/vms";
+      StandardOutPath = "/tmp/org.romes.fukusuke-vm.out.log";
+      StandardErrorPath = "/tmp/org.romes.fukusuke-vm.err.log";
+    };
+
+    home-manager.users.romes = {
+      # The VM regenerates its ssh host keys on every boot
+      programs.ssh.settings.fukusuke = {
+        HostName = ip;
+        User = "romes";
+        ForwardAgent = "yes";
+        StrictHostKeyChecking = "no";
+        UserKnownHostsFile = "/dev/null";
+        LogLevel = "ERROR";
+      };
+
+      programs.zsh.initContent = ''
+        run-linux-vm() {
+          nom build '/Users/romes/control/.?submodules=1#fukusuke-vm' -o /Users/romes/control/vms/fukusuke-runner || return 1
+          launchctl kickstart gui/$UID/org.nixos.fukusuke-vm || return 1
+          echo "==> Waiting for ssh on fukusuke (log: /tmp/org.romes.fukusuke-vm.out.log)..."
+          local waited=0
+          until nc -z -G 1 ${ip} 22 2>/dev/null; do
+            sleep 1
+            (( ++waited < 120 )) || { echo "==> Timed out, see the log." >&2; return 1; }
+          done
+          if [ -n "$REX_BIN_DIR" ]; then
+            "$REX_BIN_DIR/rex" hosts edit fukusuke --endpoint ssh://romes@${ip} 2>/dev/null \
+              || "$REX_BIN_DIR/rex" hosts add fukusuke ssh://romes@${ip} || return 1
+          fi
+          echo "==> fukusuke is up: ssh fukusuke"
+        }
+
+        stop-linux-vm() {
+          (cd /Users/romes/control/vms && ./fukusuke-runner/bin/microvm-shutdown)
+        }
+      '';
+    };
+  };
+
   flake.nixosConfigurations.fukusuke = inputs.nixpkgs.lib.nixosSystem {
     modules = [
       inputs.microvm.nixosModules.microvm
@@ -52,19 +100,11 @@
           tag = "Developer";
           proto = "virtiofs";
         }
-  
-        # VM control
-        {
-          source = "/Users/romes/control/vms/fukusuke";
-          mountPoint = "/fukusuke";
-          tag = "fukusuke-control";
-          proto = "virtiofs";
-        }
       ];
       interfaces = [{
         type = "user";
         id = "usernet";
-        mac = "02:00:00:01:01:08";
+        inherit mac;
       }];
       socket = "fukusuke-vm.sock";
       # Only supported with qemu hypervisor
@@ -98,19 +138,16 @@
       # Disable firewall for faster boot and less hassle;
       # we are behind a layer of NAT anyway.
       firewall.enable = false;
+      useNetworkd = true;
+      useDHCP = false;
     };
-  
-    # Write VM ip in shared folder so host can connect via ssh
-    systemd.services.write-ip = {
-      description = "Write VM IP for host";
-      wantedBy = [ "multi-user.target" ];
-      after = [ "network-online.target" ];
-      wants = [ "network-online.target" ];
-  
-      script = ''
-        IP=$(${pkgs.hostname-debian}/bin/hostname -I | ${pkgs.gawk}/bin/awk '{print $1}')
-        echo "$IP" > /fukusuke/ip
-      '';
+
+    # A static address in macOS's NAT subnet, far above what its DHCP hands out
+    systemd.network.networks."10-usernet" = {
+      matchConfig.MACAddress = mac;
+      address = [ "${ip}/24" ];
+      gateway = [ "192.168.64.1" ];
+      dns = [ "192.168.64.1" ];
     };
   
     environment = {
@@ -121,7 +158,7 @@
         # 32-bit multilib on aarch64, so build it with the plain stdenv instead.
         (rr.override { gccMultiStdenv = stdenv; })
         # lldb clangd llvm
-        # Rex server, reached from the host over ssh (see run-linux-vm)
+        # Rex server, reached from the host over ssh
         inputs.rex.packages.${pkgs.stdenv.hostPlatform.system}.default
       ];
     };

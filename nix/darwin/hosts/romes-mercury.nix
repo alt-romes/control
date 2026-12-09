@@ -11,6 +11,7 @@
 
     imports = [
       self.darwinModules.base
+      self.darwinModules.fukusuke-vm
     ];
 
     nix.settings.trusted-public-keys = [ "cult-m4:ptTV1P5s2mpYCfFQMUb+6S8LbtrYK5HfCYas3YrUbho=" ];

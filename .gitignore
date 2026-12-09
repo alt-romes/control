@@ -1,7 +1,7 @@
 archive/.qemu/*/*.qcow2
 archive/.qemu/*/*.iso
 keys/
-vms/fukusuke/ip
+vms/fukusuke-runner
 *.qcow2
 vms/*.img
 result
