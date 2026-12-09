@@ -74,6 +74,7 @@
             publicKey = "hroqsfMWbBsCYhZTiPLNeE/3AK+AdBV3Zn16EJspPX8=";
             allowedIPs = [ "10.0.0.1/24" ]; # allow server to be anywhere
             endpoint = "alt-romes.duckdns.org:55902"; # the dynamic dns we set up with duckdns
+            persistentKeepalive = 25; # keep NAT mapping open so macmini can reach us
           }
           # mogbit.com
           {
