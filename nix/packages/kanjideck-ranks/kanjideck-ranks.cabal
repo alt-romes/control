@@ -1,0 +1,29 @@
+cabal-version:      3.0
+name:               kanjideck-ranks
+version:            0.1.0
+synopsis:           Track and serve Kanjideck's App Store search ranks
+build-type:         Simple
+
+executable kanjideck-ranks
+  main-is:          Main.hs
+  hs-source-dirs:   .
+  ghc-options:      -Wall -threaded
+  default-language: GHC2021
+  default-extensions:
+    BlockArguments
+    DataKinds
+    DeriveAnyClass
+    NoFieldSelectors
+    OverloadedRecordDot
+    OverloadedStrings
+  build-depends:
+      aeson
+    , base
+    , bytestring
+    , containers
+    , directory
+    , http-conduit
+    , servant-server
+    , text
+    , time
+    , warp
