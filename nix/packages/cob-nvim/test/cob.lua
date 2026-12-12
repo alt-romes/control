@@ -6,6 +6,7 @@ vim.fn.writefile({
   '#!/bin/sh',
   'while [ $# -gt 0 ]; do case $1 in -c) shift 2;; -d) def=$2; shift 2;; *) break;; esac; done',
   'if [ "$1" = json ]; then exec cat "$STUB/$def.json"; fi',
+  'if [ "$1" = search ] && [ "$3" = --json ]; then printf "%s\\n" "$2" > "$STUB/query"; exec cat "$STUB/$def.search"; fi',
   'if [ -f "$STUB/fail.$1" ]; then cat "$STUB/fail.$1" >&2; exit 1; fi',
   'if [ "$1" = delete ] && [ "$(head -n 1)" != yes ]; then echo Aborted; exit; fi',
   'printf "%s\\n" "$@" "" >> "$STUB/$def.ran"',
@@ -53,6 +54,10 @@ local function test(name, f)
   file('next', { '100' })
   fields('341', { { '1', 0, 'Email*: $instanceLabel' }, { '2', 1, 'Confirmed: $[Yes,No]' }, { '3', 0, 'Name:' } })
   fields('342', { { '7', 0, 'Title:' } })
+  file('341.search', { vim.json.encode({ definition = 'Clients', total = 3, instances = {
+    { id = '50', label = 'a@x.pt', description = { { name = 'Name', value = 'Alice' } } },
+    { id = '51', label = '', description = { { name = 'Name', value = 'Bob\nJr' } } },
+  } }) })
   notes = {}
   local ok, e = pcall(f)
   if not ok then
@@ -244,6 +249,30 @@ test('K shows the field, gi the definition, and keywords are highlighted', funct
   eq(commands('341'), { { 'field', '1' }, { 'info' } })
   local col = lines()[1]:find('$', 1, true)
   eq(vim.fn.synIDattr(vim.fn.synID(1, col, 1), 'name'), 'CobKeyword')
+end)
+
+test('the instances of a definition are listed, read-only, with their labels and descriptions', function()
+  vim.cmd.edit('cob://341/instances?name:a*')
+  eq(lines(), { '/definition Clients: 2 of 3 instances', '/i50 a@x.pt  Alice', '/i51 #51     Bob ↵ Jr' })
+  eq(file('query'), { 'name:a*' })
+  vim.cmd.edit('cob://341/instances')
+  eq(file('query'), { '*' })
+  set(2, '/i50 b@x.pt  Alice')
+  eq(write('y'), nil)
+  eq(errors(), { { 2, 'read-only line edited' } })
+  vim.cmd.edit({ bang = true })
+  keys('GoNew:<esc>')
+  eq(write('y'), nil)
+  eq(errors(), { { 4, 'only a definition\'s fields can be edited' } })
+  eq(commands('341'), {})
+end)
+
+test('gl lists the instances of the definition, and gd goes back to its fields', function()
+  vim.cmd.edit('cob://341')
+  keys('gl')
+  eq(vim.api.nvim_buf_get_name(0), 'cob://341/instances')
+  keys('gd')
+  eq(vim.api.nvim_buf_get_name(0), 'cob://341')
 end)
 
 print(('%d/%d passed'):format(ran - failed, ran))

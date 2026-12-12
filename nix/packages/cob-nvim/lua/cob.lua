@@ -6,6 +6,9 @@
 -- field, also under another, and a copied field, with its subfields, is a
 -- new one. `:w` shows the cobsh commands making each change, as the
 -- granular modifications of each edited field, and runs them.
+--
+-- cob://<definition id>/instances[?query] lists the instances of a
+-- definition, read-only. gd goes to the definition, and gl to its instances.
 local vlens = require('vlens')
 
 local M = {}
@@ -20,7 +23,12 @@ local function cobsh(def, args, input)
   return vim.split(r.stdout, '\n', { trimempty = true })
 end
 
-local function def() return vim.api.nvim_buf_get_name(0):match('^cob://(%d+)$') end
+local function json(lines) return vim.json.decode(table.concat(lines, '\n'), { luanil = { object = true } }) end
+
+-- The definition of the current view.
+local function def() return vim.b.cob_definition end
+
+local function flat(s) return (s:gsub('\n', ' ↵ ')) end
 
 local KEYWORDS = { instanceLabel = true, instanceDescription = true, readonly = true, number = true, datetime = true, date = true, time = true, text = true }
 
@@ -82,20 +90,44 @@ local function fields(def)
       add(f.fields, depth + 1)
     end
   end
-  add(vim.json.decode(table.concat(cobsh(def, { 'json' }), '\n'), { luanil = { object = true } }), 0)
+  add(json(cobsh(def, { 'json' })), 0)
   return all
 end
 
-local function load(view)
-  if not view.url:match('^%d+$') then error('expected cob://<definition id>', 0) end
+local function definition_rows(d)
   local rows = {}
-  for _, f in ipairs(fields(view.url)) do
+  for _, f in ipairs(fields(d)) do
     if f.description:find('\n') then error(('field %s has a multi-line description'):format(f.id), 0) end
     local text = f.name .. (f.mandatory and '*' or '') .. (f.duplicable and '+' or '') .. (f.condition and ' [' .. f.condition .. ']' or '')
       .. ':' .. (f.description == '' and '' or ' ' .. f.description)
-    table.insert(rows, { id = f.id, item = parse(text), text = (' '):rep(2 * f.depth) .. text })
+    table.insert(rows, { id = f.id, field = f.id, item = parse(text), text = (' '):rep(2 * f.depth) .. text })
   end
   return rows
+end
+
+-- An instance per line, its label and then its description, dimmed.
+local function instances_rows(d, query)
+  local r = json(cobsh(d, { 'search', query, '--json' }))
+  local shown = #r.instances < r.total and #r.instances .. ' of ' or ''
+  local rows = { { id = 'definition', text = ('%s: %s%d instance%s'):format(r.definition, shown, r.total, r.total == 1 and '' or 's'), hl = 'Title', readonly = true } }
+  local labels = vim.tbl_map(function(i) return i.label == '' and '#' .. i.id or flat(i.label) end, r.instances)
+  local width = math.max(0, unpack(vim.tbl_map(vim.fn.strdisplaywidth, labels)))
+  for n, i in ipairs(r.instances) do
+    local desc = flat(table.concat(vim.tbl_map(function(x) return x.value end, i.description), '  '))
+    local label = desc == '' and labels[n] or labels[n] .. (' '):rep(width - vim.fn.strdisplaywidth(labels[n]) + 2)
+    table.insert(rows, { id = 'i' .. i.id, text = label .. desc, readonly = true,
+      marks = { { col = #label, end_col = #label + #desc, hl_group = 'Comment' } } })
+  end
+  return rows
+end
+
+local function load(view)
+  local d = view.url:match('^(%d+)$') or view.url:match('^(%d+)/instances')
+  vim.b[view.buf].cob_definition = d
+  local q = view.url:match('^%d+/instances%?(.+)$') or view.url:match('^%d+/instances$') and '*'
+  if q then return instances_rows(d, q) end
+  if d == view.url then return definition_rows(d) end
+  error('expected cob://<definition id>[/instances[?query]]', 0)
 end
 
 -- An argument as shown: a field made by this write as its line.
@@ -121,7 +153,9 @@ local function plan(ops)
       or o.kind == 'edit' and vim.list_extend({ 'field', n }, mods(o.item, o.data))
       or { 'delete', n }
     local url = n.view.url
-    if o.kind == 'move' and o.from.view.url ~= url then
+    if not url:match('^%d+$') then
+      table.insert(errs, { node = n, message = 'only a definition\'s fields can be edited' })
+    elseif o.kind == 'move' and o.from.view.url ~= url then
       table.insert(errs, { node = n, message = 'a field can\'t move to another definition' })
     elseif not (o.kind == 'edit' and #args == 2) then
       if url ~= last then
@@ -159,6 +193,8 @@ function M.setup()
     callback = function(ev)
       vim.bo.expandtab, vim.bo.shiftwidth = true, 2
       vim.keymap.set('n', 'gi', definition, { buffer = ev.buf, desc = 'the definition' })
+      vim.keymap.set('n', 'gd', function() vim.cmd.edit('cob://' .. def()) end, { buffer = ev.buf, desc = 'the definition\'s fields' })
+      vim.keymap.set('n', 'gl', function() vim.cmd.edit('cob://' .. def() .. '/instances') end, { buffer = ev.buf, desc = 'the definition\'s instances' })
       vim.cmd([=[
         syntax match CobKeyword /\$\S\+/
         syntax match CobFlags /[*+]\+\ze\%( \[[^\]]*\]\)\=:/
@@ -175,7 +211,7 @@ function M.setup()
     load = load,
     parse = parse,
     plan = plan,
-    info = function(r) if r.id then return 'Field ' .. r.id, cobsh(def(), { 'field', r.id }) end end,
+    info = function(r) if r.field then return 'Field ' .. r.field, cobsh(def(), { 'field', r.field }) end end,
   })
 end
 

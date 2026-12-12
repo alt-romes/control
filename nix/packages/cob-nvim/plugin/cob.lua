@@ -1,4 +1,5 @@
--- `:Cob <definition id>` edits the definition's fields in a cob:// buffer (see lua/cob.lua).
+-- `:Cob <definition id>` edits the definition's fields in a cob:// buffer, and `:Cob <definition id>/instances[?query]`
+-- lists its instances (see lua/cob.lua).
 -- cobsh finds its configuration as usual, or in g:cobsh_config.
 local cob = require('cob')
 cob.setup()
