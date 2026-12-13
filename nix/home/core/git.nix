@@ -42,6 +42,7 @@
         alias.d = "diff";
         alias.ds = "diff --staged";
         alias.difft = "-c diff.external=difft diff";
+        alias.showt = "-c diff.external=difft show --ext-diff";
         alias.hunk = "-c pager.diff=\"hunk pager\" diff";
         alias.pfwl = "push --force-with-lease";
         alias.s = "status";
