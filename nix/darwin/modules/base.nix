@@ -1,6 +1,6 @@
 { self, inputs, ... }:
 {
-  flake.darwinModules.base = { pkgs, lib, ... }: {
+  flake.darwinModules.base = { config, pkgs, lib, ... }: {
 
     imports = [
       inputs.home-manager.darwinModules.home-manager
@@ -108,6 +108,18 @@
     };
 
     security.pam.services.sudo_local.touchIdAuth = true; # enable touch id for sudo
+
+    # ------------------------------------------------------------------------
+    # Wireguard
+
+    # Overrides the launchd daemon nix-darwin's wg-quick module defines per interface.
+    # nix-darwin re-runs @wg-quick up@ only after it succeeds, so a tunnel that
+    # fails at boot (DNS not ready, agenix key not yet written) stays down.
+    # Retry until it comes up instead, and bounce it on reload so config changes apply.
+    launchd.daemons = lib.mapAttrs' (name: _: let wg-quick = "${pkgs.wireguard-tools}/bin/wg-quick"; in lib.nameValuePair "wg-quick-${name}" {
+      command = lib.mkForce "/bin/sh -c '${wg-quick} down ${name}; exec ${wg-quick} up ${name}'";
+      serviceConfig.KeepAlive = lib.mkForce { SuccessfulExit = false; };
+    }) (lib.filterAttrs (_: i: i.autostart) config.networking.wg-quick.interfaces);
 
     # ------------------------------------------------------------------------
     # Secrets
