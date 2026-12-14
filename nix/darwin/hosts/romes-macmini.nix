@@ -262,5 +262,16 @@
         ];
       };
     };
+
+    # The fukusuke VM runs on mercury, reachable only from there
+    home-manager.users.romes.programs.ssh.settings.fukusuke = {
+      HostName = "192.168.64.200";
+      User = "romes";
+      ProxyJump = "romes@10.0.0.4";
+      ForwardAgent = "yes";
+      StrictHostKeyChecking = "no";
+      UserKnownHostsFile = "/dev/null";
+      LogLevel = "ERROR";
+    };
   };
 }
