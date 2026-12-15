@@ -140,6 +140,16 @@
     };
     services.caddy.virtualHosts."ranks.localhost" = "127.0.0.1:5002";
 
+    # Media server, on port 8096 of every interface (LAN and wireguard)
+    launchd.user.agents.jellyfin.serviceConfig = {
+      ProgramArguments = [ "${pkgs.jellyfin}/bin/jellyfin" ];
+      RunAtLoad = true;
+      KeepAlive = true;
+      StandardOutPath = "/tmp/jellyfin.out.log";
+      StandardErrorPath = "/tmp/jellyfin.err.log";
+    };
+    services.caddy.virtualHosts."jellyfin.localhost" = "127.0.0.1:8096";
+
   
     # --- Packages ---------------------------------------------------------------
   
@@ -157,6 +167,7 @@
           "steam"
           "minecraft"
           "curseforge"
+          "jellyfin-media-player"
           # "ultrastardeluxe"
   
           # Utilities

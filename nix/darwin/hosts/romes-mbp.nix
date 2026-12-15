@@ -46,6 +46,7 @@
       ];
       casks = [
           "steam"
+          "jellyfin-media-player"
       ];
     };
 
