@@ -1,12 +1,12 @@
 -- | Kanjideck's position in the App Store search results for each term and
 -- country, as the iTunes Search API gives them, and in the top paid charts.
--- Records them once a day to a CSV history and serves a page with the latest
--- ranks and the day's before.
+-- Records them every hour to a CSV history, keeping each day's latest, and
+-- serves a page with the latest ranks and the day's before.
 module Main (main) where
 
 import Control.Concurrent (forkIO, threadDelay)
 import Control.Exception (SomeException, try)
-import Control.Monad (forever, join, when)
+import Control.Monad (forever, join)
 import Control.Monad.IO.Class (liftIO)
 import Data.Aeson (FromJSON (..), withObject, (.!=), (.:), (.:?))
 import qualified Data.ByteString.Lazy as LBS
@@ -21,7 +21,7 @@ import GHC.Generics (Generic)
 import Network.HTTP.Simple (getResponseBody, httpJSON, parseRequest_, setRequestQueryString)
 import Network.Wai.Handler.Warp (run)
 import Servant
-import System.Directory (doesFileExist)
+import System.Directory (doesFileExist, renameFile)
 import System.Environment (getArgs)
 import System.IO (hPutStrLn, readFile', stderr)
 import Text.Read (readMaybe)
@@ -56,17 +56,14 @@ main = do
     threadDelay 3_600_000_000
   run (read port) (serve (Proxy @(Get '[HTML] String)) (liftIO (page <$> readHistory history)))
 
--- | Today's ranks not yet recorded.
+-- | Today's ranks, replacing those recorded earlier today.
 record :: FilePath -> IO ()
 record history = do
   today <- show . utctDay <$> getCurrentTime
-  rows <- readHistory history
-  let recorded = Set.fromList [(r.date, r.country, r.term) | r <- rows]
-  new <- sequence
-    [ Row today c t <$> rankIn c <* threadDelay 2_000_000
-    | c <- countries, (t, rankIn) <- rankings, Set.notMember (today, c, t) recorded ]
-  when (null rows) $ writeFile history "date,country,term,rank\n"
-  appendFile history (unlines [r.date <> "," <> r.country <> "," <> r.term <> "," <> maybe "" show r.rank | r <- new])
+  rows <- filter ((/= today) . (.date)) <$> readHistory history
+  new <- sequence [Row today c t <$> rankIn c <* threadDelay 2_000_000 | c <- countries, (t, rankIn) <- rankings]
+  writeFile (history <> ".new") (unlines ("date,country,term,rank" : [r.date <> "," <> r.country <> "," <> r.term <> "," <> maybe "" show r.rank | r <- rows <> new]))
+  renameFile (history <> ".new") history
 
 newtype Results = Results {results :: [App]}
   deriving (Generic, FromJSON)
