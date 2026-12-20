@@ -1,0 +1,22 @@
+cabal-version: 3.0
+name:          satisago-tech-tree
+version:       0.1.0.0
+synopsis:      Serve satisago tasks as tech-tree diagrams
+build-type:    Simple
+
+executable satisago-tech-tree
+  main-is:          Main.hs
+  default-language: GHC2024
+  default-extensions: BlockArguments OverloadedStrings
+  ghc-options:      -Wall -Wno-x-partial -threaded
+  build-depends:
+    base,
+    aeson,
+    bytestring,
+    containers,
+    http-types,
+    text,
+    time,
+    typed-process,
+    wai,
+    warp

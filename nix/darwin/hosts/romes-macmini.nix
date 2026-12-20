@@ -140,6 +140,16 @@
     };
     services.caddy.virtualHosts."ranks.localhost" = "127.0.0.1:5002";
 
+    # Serves the satisago tasks as tech trees
+    automations.satisago-tech-tree = {
+      keepAlive = true;
+      topic = "satisago/tech-tree";
+      path = [ config.home-manager.users.romes.programs.taskwarrior.package ];
+      environment.PORT = "5003";
+      script = "exec ${lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.satisago-tech-tree}";
+    };
+    services.caddy.virtualHosts."satisago.localhost" = "127.0.0.1:5003";
+
     # Media server, on port 8096 of every interface (LAN and wireguard)
     launchd.user.agents.jellyfin.serviceConfig = {
       ProgramArguments = [ "${pkgs.jellyfin}/bin/jellyfin" ];
