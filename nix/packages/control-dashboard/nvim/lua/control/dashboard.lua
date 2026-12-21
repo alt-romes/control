@@ -6,6 +6,7 @@
 -- `[x]` on a trigger sends it, with whatever follows its topic as content.
 -- The buffers follow the dashboard's WebSocket, redrawn when it says so.
 local vlens = require('vlens')
+local source
 
 local M = {}
 local curl, websocat = 'curl', 'websocat'
@@ -50,9 +51,9 @@ local function request(r, indent)
   local row = { id = r.run:sub(1, 8) .. '.' .. r.index, item = r, topic = r.from, readonly = r.sent ~= nil }
   if r.sent then
     row.text, row.hl = indent .. '- [x] ' .. r.label, 'Comment'
-    row.virt = { comment('sent ' .. ago(r.sent.at)) }
+    row.marks = { { virt_text = { comment('sent ' .. ago(r.sent.at)) } } }
   else
-    row.text, row.virt = indent .. '- [ ] ' .. r.label, { comment(r.from), comment(ago(r.asked)) }
+    row.text, row.marks = indent .. '- [ ] ' .. r.label, { { virt_text = { comment(r.from), comment(ago(r.asked)) } } }
   end
   return row
 end
@@ -73,13 +74,13 @@ local function overview()
   }
   local function heading(text, place, none, n)
     table.insert(rows, { text = '' })
-    table.insert(rows, { id = place, text = text, place = place, hl = 'Title', virt_lines = n == 0 and { { comment(none) } } or nil })
+    table.insert(rows, { id = place, text = text, place = place, hl = 'Title', marks = n == 0 and { { virt_lines = { { comment(none) } } } } or nil })
   end
   heading('## Requests', 'requests', 'Nothing asked', #s.requests)
   for _, r in ipairs(s.requests) do table.insert(rows, request(r, '')) end
   heading('## Triggers', 'triggers', 'Nothing to send', #s.actions)
   for _, a in ipairs(s.actions) do
-    table.insert(rows, { id = 'trigger:' .. slug(a.topic), item = a, text = '- [ ] ' .. a.topic, virt = a.last and { comment('sent ' .. ago(a.last.at)) } })
+    table.insert(rows, { id = 'trigger:' .. slug(a.topic), item = a, text = '- [ ] ' .. a.topic, marks = a.last and { { virt_text = { comment('sent ' .. ago(a.last.at)) } } } })
   end
   local nodes = vim.tbl_filter(function(n) return rank[n.status] ~= nil end, s.nodes)
   table.sort(nodes, function(a, b)
@@ -92,7 +93,7 @@ local function overview()
     for _, t in ipairs(n.ticks or {}) do table.insert(virt, { '▮', hl[t] or 'Comment' }) end
     if n.latest then vim.list_extend(virt, { comment(n.latest.label or ''), comment(ago(n.latest['end'] or n.latest.start)) }) end
     local id = 'topic:' .. slug(n.id)
-    table.insert(rows, { id = id, item = n, topic = n.id, readonly = true, text = mark[n.status] .. ' ' .. n.id, hl = hl[n.status], virt = virt })
+    table.insert(rows, { id = id, item = n, topic = n.id, readonly = true, text = mark[n.status] .. ' ' .. n.id, hl = hl[n.status], marks = { { virt_text = virt } } })
     problems(rows, id, n.problems)
   end
   return rows
@@ -106,7 +107,7 @@ local function topic(t)
     table.insert(rows, {
       id = id, item = r, readonly = true,
       text = mark[r.health] .. ' ' .. (r.label and r.label ~= '' and r.label or r.topic),
-      hl = hl[r.health], virt = { comment(ago(r['end'] or r.start)), comment(r.summary or '') },
+      hl = hl[r.health], marks = { { virt_text = { comment(ago(r['end'] or r.start)), comment(r.summary or '') } } },
     })
     problems(rows, id, r.problems)
     if r.success == false and r.result then
@@ -126,6 +127,12 @@ end
 
 local function load(view) return view.url == '' and overview() or topic(view.url) end
 
+-- The row with `id` in the current buffer, fetched again.
+local function row(id)
+  local url = vim.api.nvim_buf_get_name(0):match('^control://(.*)$')
+  return vim.iter(load({ url = url })):find(function(r) return r.id == id end)
+end
+
 local function parse(text)
   local m, rest = text:match('^%- %[(.)%]%s*(.*)$')
   if not m then return nil, 'expected `- [ ] ...`' end
@@ -138,9 +145,12 @@ local function plan(ops)
   local function err(n, msg) table.insert(errs, { node = n, message = msg }) end
   local function post(text, path, body) table.insert(actions, { text = text, run = function() http('POST', path, body) end }) end
   for _, o in ipairs(ops) do
-    local n, it, d = o.node, o.item, o.data
+    local n, it = o.node, o.node.row and o.node.row.item
+    local d, msg = parse(n.text)
     local kind = it and (it.run and 'send' or 'trigger')
-    if o.kind == 'create' or o.kind == 'copy' then
+    if n.row and (n.row.readonly or n.row.place) then
+      err(n, 'read-only line')
+    elseif o.kind == 'create' or o.kind == 'copy' then
       err(n, 'nothing can be added to the dashboard')
     elseif o.kind == 'move' then
       err(n, 'nothing moves on the dashboard')
@@ -150,7 +160,9 @@ local function plan(ops)
         post(('dismiss the run of %s that asked: %s'):format(it.from, it.label), '/api/dismiss', { run = it.run })
       end
     elseif o.kind == 'delete' then
-      err(o.from, 'a trigger stays offered')
+      err(n, 'a trigger stays offered')
+    elseif not d then
+      err(n, msg)
     elseif kind == 'send' then
       if d.mark ~= 'x' or d.text ~= it.label then
         err(n, 'tick it, [x], to send it, or remove it to dismiss its run')
@@ -177,7 +189,7 @@ local function watch()
   if watching or vim.g.control_dashboard_watch == false then return end
   watching = vim.system({ websocat, (url():gsub('^http', 'ws')) .. '/' }, {
     stdin = true,
-    stdout = function(_, data) if data then vim.schedule(function() vlens.refresh('control') end) end end,
+    stdout = function(_, data) if data then vim.schedule(function() vlens.refresh(source) end) end end,
   }, function()
     watching = nil
     vim.defer_fn(function()
@@ -196,19 +208,21 @@ function M.setup()
     pattern = 'control',
     callback = function(ev)
       vim.keymap.set('n', '<cr>', function()
-        local r = vlens.row()
+        local r = row(vlens.split(vim.api.nvim_get_current_line()))
         if r and r.topic then open(r.topic) end
       end, { buffer = ev.buf, desc = 'the topic of the line' })
       vim.keymap.set('n', '-', function() open() end, { buffer = ev.buf, desc = 'the overview' })
       watch()
     end,
   })
-  vlens.source({
+  source = vlens.source({
     scheme = 'control',
     load = load,
-    parse = parse,
     plan = plan,
-    info = function(r) if r.item then return vim.trim(r.text), vim.split(vim.inspect(r.item), '\n') end end,
+    info = function(id)
+      local r = row(id)
+      if r and r.item then return vim.trim(r.text), vim.split(vim.inspect(r.item), '\n') end
+    end,
   })
 end
 

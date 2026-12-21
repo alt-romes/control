@@ -633,11 +633,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797865092,
-        "narHash": "sha256-Ysee7Q7xgpTvvZ+AD8vXTDMC/sVXiBkXaoaMvqgwVjQ=",
+        "lastModified": 1797898616,
+        "narHash": "sha256-Qz3jaqCYIqyNqFVg74+Hn0PEkWNxBg6iipdbLjo1TtE=",
         "ref": "refs/heads/master",
-        "rev": "84527e205ae6b78585a5e5fdbd86a675d3b6dca2",
-        "revCount": 134,
+        "rev": "6538d4e04c6b7c3edeece46c7fc31d4f88b7cd79",
+        "revCount": 140,
         "type": "git",
         "url": "ssh://git@github.com/alt-romes/satisago.system"
       },
@@ -700,11 +700,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796382594,
-        "narHash": "sha256-ud9ip0eviPDXWfmGlnB+4gIOC7AsCGeNWaL9Cqk7mqY=",
+        "lastModified": 1797898578,
+        "narHash": "sha256-vX3YpxujMPVCke4HziyxCtTUuev4ig3L5I86tiJ/5R8=",
         "ref": "refs/heads/master",
-        "rev": "69029851c32152857d7208b6ffa8f8e178213683",
-        "revCount": 19,
+        "rev": "bad6c826f2f1a884b937b9845bfc12c8bc6b05da",
+        "revCount": 43,
         "type": "git",
         "url": "ssh://git@github.com/alt-romes/vlens.nvim"
       },

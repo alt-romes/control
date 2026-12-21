@@ -10,6 +10,7 @@
 -- cob://<definition id>/instances[?query] lists the instances of a
 -- definition, read-only. gd goes to the definition, and gl to its instances.
 local vlens = require('vlens')
+local float = require('vlens.float')
 
 local M = {}
 
@@ -100,7 +101,7 @@ local function definition_rows(d)
     if f.description:find('\n') then error(('field %s has a multi-line description'):format(f.id), 0) end
     local text = f.name .. (f.mandatory and '*' or '') .. (f.duplicable and '+' or '') .. (f.condition and ' [' .. f.condition .. ']' or '')
       .. ':' .. (f.description == '' and '' or ' ' .. f.description)
-    table.insert(rows, { id = f.id, field = f.id, item = parse(text), text = (' '):rep(2 * f.depth) .. text })
+    table.insert(rows, { id = f.id, item = parse(text), text = (' '):rep(2 * f.depth) .. text })
   end
   return rows
 end
@@ -109,13 +110,13 @@ end
 local function instances_rows(d, query)
   local r = json(cobsh(d, { 'search', query, '--json' }))
   local shown = #r.instances < r.total and #r.instances .. ' of ' or ''
-  local rows = { { id = 'definition', text = ('%s: %s%d instance%s'):format(r.definition, shown, r.total, r.total == 1 and '' or 's'), hl = 'Title', readonly = true } }
+  local rows = { { id = 'definition', text = ('%s: %s%d instance%s'):format(r.definition, shown, r.total, r.total == 1 and '' or 's'), hl = 'Title' } }
   local labels = vim.tbl_map(function(i) return i.label == '' and '#' .. i.id or flat(i.label) end, r.instances)
   local width = math.max(0, unpack(vim.tbl_map(vim.fn.strdisplaywidth, labels)))
   for n, i in ipairs(r.instances) do
     local desc = flat(table.concat(vim.tbl_map(function(x) return x.value end, i.description), '  '))
     local label = desc == '' and labels[n] or labels[n] .. (' '):rep(width - vim.fn.strdisplaywidth(labels[n]) + 2)
-    table.insert(rows, { id = 'i' .. i.id, text = label .. desc, readonly = true,
+    table.insert(rows, { id = 'i' .. i.id, text = label .. desc,
       marks = { { col = #label, end_col = #label + #desc, hl_group = 'Comment' } } })
   end
   return rows
@@ -144,17 +145,20 @@ end
 local function plan(ops)
   local actions, errs, last, known = {}, {}, nil, {}
   for _, o in ipairs(ops) do
-    local n = o.kind == 'delete' and o.from or o.node
+    local n = o.node
     local at = n.after and { '--after', n.after } or n.parent and { '--under', n.parent } or { '--first' }
     local new = o.kind == 'create' or o.kind == 'copy'
-    local f = new and (o.data or parse(n.text))
-    local args = new and vim.list_extend(vim.list_extend({ 'new', f.name }, mods(nil, f)), at)
+    local f, msg
+    if new or o.kind == 'edit' then f, msg = parse(n.text) end
+    local args = f and new and vim.list_extend(vim.list_extend({ 'new', f.name }, mods(nil, f)), at)
       or o.kind == 'move' and vim.list_extend({ 'move', n }, at)
-      or o.kind == 'edit' and vim.list_extend({ 'field', n }, mods(o.item, o.data))
+      or f and vim.list_extend({ 'field', n }, mods(n.row.item, f))
       or { 'delete', n }
     local url = n.view.url
     if not url:match('^%d+$') then
       table.insert(errs, { node = n, message = 'only a definition\'s fields can be edited' })
+    elseif msg then
+      table.insert(errs, { node = n, message = msg })
     elseif o.kind == 'move' and o.from.view.url ~= url then
       table.insert(errs, { node = n, message = 'a field can\'t move to another definition' })
     elseif not (o.kind == 'edit' and #args == 2) then
@@ -183,7 +187,7 @@ end
 local function definition()
   local ok, out = pcall(cobsh, def(), { 'info' })
   if not ok then return vim.notify('cob: ' .. out, vim.log.levels.ERROR) end
-  vlens.float('Definition ' .. def(), out)
+  float('Definition ' .. def(), out)
 end
 
 function M.setup()
@@ -209,9 +213,10 @@ function M.setup()
     scheme = 'cob',
     ordered = true,
     load = load,
-    parse = parse,
     plan = plan,
-    info = function(r) if r.field then return 'Field ' .. r.field, cobsh(def(), { 'field', r.field }) end end,
+    info = function(id)
+      if vim.api.nvim_buf_get_name(0):match('^cob://%d+$') then return 'Field ' .. id, cobsh(def(), { 'field', id }) end
+    end,
   })
 end
 

@@ -259,7 +259,7 @@ test('the instances of a definition are listed, read-only, with their labels and
   eq(file('query'), { '*' })
   set(2, '/i50 b@x.pt  Alice')
   eq(write('y'), nil)
-  eq(errors(), { { 2, 'read-only line edited' } })
+  eq(errors(), { { 2, 'only a definition\'s fields can be edited' } })
   vim.cmd.edit({ bang = true })
   keys('GoNew:<esc>')
   eq(write('y'), nil)

@@ -115,7 +115,7 @@ test('topics and their problems are read-only', function()
   at('Down for 5m.')
   keys('dd')
   eq(write('y'), nil)
-  eq(errors(), { { 11, 'read-only line removed' } })
+  eq(errors(), { { 11, 'read-only line' } })
 end)
 
 test('a request only gets ticked, and nothing is added', function()
