@@ -35,6 +35,7 @@
         # Core
         self.homeModules.vim
         self.homeModules.satisago
+        self.homeModules.satisago-automations
         self.homeModules.git
         self.homeModules.zsh
         self.homeModules.rex
