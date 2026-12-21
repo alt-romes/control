@@ -611,9 +611,33 @@
         "nixvim": "nixvim",
         "pdf-nvim": "pdf-nvim",
         "rex": "rex",
+        "satisago-nvim": "satisago-nvim",
         "supvan-cups": "supvan-cups",
         "systems": "systems",
         "vlens-nvim": "vlens-nvim"
+      }
+    },
+    "satisago-nvim": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "vlens-nvim": [
+          "vlens-nvim"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797860576,
+        "narHash": "sha256-bF1E1nsJCLbRWl4fimW3lGvv6jvRNyMg9oe2tWGP2vQ=",
+        "ref": "refs/heads/master",
+        "rev": "c7e8a34e2b4888b6284c574c09c71806b7941eb3",
+        "revCount": 92,
+        "type": "git",
+        "url": "ssh://git@github.com/alt-romes/satisago.nvim"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/alt-romes/satisago.nvim"
       }
     },
     "spectrum": {

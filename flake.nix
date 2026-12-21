@@ -40,6 +40,7 @@
     fetch-gitlab.url    = "github:AndreasPK/fetch-gitlab";
     fetch-gitlab.flake  = false;
     vlens-nvim.url      = "git+ssh://git@github.com/alt-romes/vlens.nvim";
+    satisago-nvim.url   = "git+ssh://git@github.com/alt-romes/satisago.nvim";
     pdf-nvim.url        = "github:ajccosta/pdf.nvim";
     pdf-nvim.flake      = false;
     rex.url             = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
@@ -59,6 +60,7 @@
     cob-cli.inputs.nixpkgs.follows         = "nixpkgs";
     control-events.inputs.nixpkgs.follows  = "nixpkgs";
     vlens-nvim.inputs.nixpkgs.follows      = "nixpkgs";
+    satisago-nvim.inputs.nixpkgs.follows   = "nixpkgs";
     rex.inputs.nixpkgs.follows             = "nixpkgs";
 
     # Follow flake-utils (we don't use it, flake-parts is much better, but many deps do)
@@ -73,6 +75,9 @@
     cob-cli.inputs.flake-parts.follows      = "flake-parts";
     control-events.inputs.flake-parts.follows = "flake-parts";
     control-events.inputs.import-tree.follows = "import-tree";
+
+    # Follow vlens-nvim
+    satisago-nvim.inputs.vlens-nvim.follows = "vlens-nvim";
 
     # Follow systems (many deps pull it in independently)
     systems.url = "github:nix-systems/default";
