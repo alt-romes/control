@@ -81,6 +81,7 @@
           encryptionSecretFile = osConfig.age.secrets.taskwarrior-sync.path;
         };
       };
+      programs.taskwarrior.colorTheme = "light-256";
 
       home.file.".fetch-gitlab/gitlab-token" = lib.mkIf (osConfig ? age && osConfig.age.secrets ? gitlab-haskell) {
         source = config.lib.file.mkOutOfStoreSymlink osConfig.age.secrets.gitlab-haskell.path;
