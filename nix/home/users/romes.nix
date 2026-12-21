@@ -34,7 +34,7 @@
 
         # Core
         self.homeModules.vim
-        self.homeModules.satisago
+        inputs.satisago.homeModules.default
         self.homeModules.satisago-automations
         self.homeModules.git
         self.homeModules.zsh
