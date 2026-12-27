@@ -368,11 +368,11 @@
     "kanjideck-fulfillment": {
       "flake": false,
       "locked": {
-        "lastModified": 1798400529,
-        "narHash": "sha256-Kb2R6TcACJ2xmdZwMPGiSaTtNF+IjX7nuxiTCuPn47w=",
+        "lastModified": 1798400923,
+        "narHash": "sha256-sNuIQmAz57GJsvrJHpu1qoZqJYFbnn/A8m2LjB/yhbo=",
         "ref": "refs/heads/master",
-        "rev": "06f8f4f90a4103be267cb2ec3864f052b1476387",
-        "revCount": 174,
+        "rev": "4004773682bbdcb230cfb47af0e7279423eda4ee",
+        "revCount": 175,
         "type": "git",
         "url": "ssh://git@github.com/alt-romes/kanjideck-fulfillment"
       },
