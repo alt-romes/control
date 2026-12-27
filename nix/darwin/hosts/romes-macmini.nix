@@ -116,7 +116,7 @@
     automations.kanjideck-label-printer = {
       on = "server/kanjideck/fulfillment-server/paid-order";
       path = [ pkgs.python3Packages.weasyprint ]; # renders the labels, /usr/bin/lp prints them
-      environment.FONTCONFIG_FILE = "${pkgs.makeFontsConf { fontDirectories = [ pkgs.noto-fonts-cjk-sans pkgs.dejavu_fonts ]; }}";
+      environment.FONTCONFIG_FILE = "${pkgs.makeFontsConf { fontDirectories = [ pkgs.ipaexfont pkgs.dejavu_fonts ]; }}";
       script = "exec ${self.packages.${pkgs.stdenv.hostPlatform.system}.kanjideck-fulfillment}/bin/kanjideck-label-printer Supvan_T50M /var/tmp/kanjideck-labels";
     };
 
