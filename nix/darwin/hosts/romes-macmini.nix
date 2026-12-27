@@ -116,7 +116,14 @@
     automations.kanjideck-label-printer = {
       on = "server/kanjideck/fulfillment-server/paid-order";
       path = [ pkgs.python3Packages.weasyprint ]; # renders the labels, /usr/bin/lp prints them
-      environment.FONTCONFIG_FILE = "${pkgs.makeFontsConf { fontDirectories = [ pkgs.ipaexfont pkgs.dejavu_fonts ]; }}";
+      # DejaVu Sans as before, with IPAex Gothic for CJK (TrueType, which macOS's CUPS renders)
+      environment.FONTCONFIG_FILE = "${pkgs.writeText "fonts.conf" ''
+        <fontconfig>
+          <include>${pkgs.fontconfig.out}/etc/fonts/fonts.conf</include>
+          <dir>${pkgs.ipaexfont}</dir>
+          <alias><family>sans-serif</family><prefer><family>DejaVu Sans</family><family>IPAexGothic</family></prefer></alias>
+        </fontconfig>
+      ''}";
       script = "exec ${self.packages.${pkgs.stdenv.hostPlatform.system}.kanjideck-fulfillment}/bin/kanjideck-label-printer Supvan_T50M /var/tmp/kanjideck-labels";
     };
 
