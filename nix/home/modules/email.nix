@@ -24,6 +24,17 @@
 
       programs.neomutt.enable = true; # Email client
 
+      # :Mail, the account's inbox, archive and trash in nvim
+      programs.nixvim = let mogbit = config.accounts.email.accounts.mogbit; in {
+        extraPlugins = [ self.packages.${pkgs.stdenv.hostPlatform.system}.mail-nvim ];
+        extraPackages = [ pkgs.w3m ];
+        globals = {
+          mail_inbox = "${mogbit.maildir.path}/${mogbit.folders.inbox}";
+          mail_archive = "${mogbit.maildir.path}/Archive";
+          mail_trash = "${mogbit.maildir.path}/${mogbit.folders.trash}";
+        };
+      };
+
       programs.mbsync.enable = true; # Email downloader
       programs.msmtp.enable = true;  # Email sender
       programs.mu.enable = true;     # Maildir indexer for mu4e/mu
