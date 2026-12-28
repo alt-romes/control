@@ -68,7 +68,7 @@
           mbsync = {
             enable = true;
             create = "maildir";
-            expunge = "maildir";
+            expunge = "both";
           };
           mu.enable = true;
           neomutt = {
