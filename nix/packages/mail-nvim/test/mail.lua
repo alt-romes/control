@@ -3,7 +3,7 @@
 local dir = vim.fn.tempname()
 local mail = dir .. '/mail'
 vim.fn.mkdir(mail, 'p')
-vim.fn.writefile({ '[database]', 'path=' .. mail, 'hook_dir=' .. dir .. '/nohooks', '[new]', 'tags=unread;inbox;', '[user]', 'primary_email=me@example.com' }, dir .. '/config')
+vim.fn.writefile({ '[database]', 'path=' .. mail, 'hook_dir=' .. dir .. '/nohooks', '[new]', 'tags=unread;', '[user]', 'primary_email=me@example.com' }, dir .. '/config')
 vim.env.NOTMUCH_CONFIG = dir .. '/config'
 vim.opt.rtp:prepend(assert(vim.env.VLENS, 'VLENS: the vlens.nvim directory'))
 vim.opt.rtp:prepend('.')
@@ -163,10 +163,10 @@ test('the window on the right shows the thread under the cursor, and <CR> reads 
   local list = vim.api.nvim_get_current_win()
   preview_at('Report')
   eq(vim.list_slice(pane_lines(), 4), { '', 'The plain report.' })
-  eq(tags()['Report'], { 'inbox', 'unread' })
+  eq(tags()['Report'], { 'unread' })
   keys('<CR>')
   eq(vim.api.nvim_get_current_win(), vim.t.mail_pane)
-  eq(tags()['Report'], { 'inbox' })
+  eq(tags()['Report'], {})
   keys('q')
   eq(vim.api.nvim_get_current_win(), list)
 end)

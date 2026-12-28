@@ -78,7 +78,7 @@
         { mode = "n"; key = "<leader>-"; action = ":normal 80i-<cr>"; }
 
         # Mail
-        { mode = "n"; key = "<leader>m"; action = "<cmd>Notmuch<cr>"; }
+        { mode = "n"; key = "<leader>m"; action = "<cmd>Mail<cr>"; }
 
         # Undo tree
         { mode = "n"; key = "<leader>u"; action = "<cmd>Undotree<cr>"; }
@@ -408,9 +408,6 @@
         })
 
         pkgs.vimPlugins.llama-vim
-        (pkgs.vimPlugins.notmuch-nvim.overrideAttrs (old: {
-          patches = (old.patches or [ ]) ++ [ ./notmuch-nvim-single-config-list.patch ];
-        }))
         pkgs.vimPlugins.difftastic-nvim
 
         # :Control, the control-events dashboard
@@ -422,7 +419,6 @@
 
       extraPackages = [
         pkgs.haskellPackages.hoogle
-        pkgs.w3m # notmuch.nvim HTML rendering
       ];
 
       # Enable with :LlamaEnable
@@ -431,16 +427,6 @@
         require('vim._core.ui2').enable({})
 
         require('difftastic-nvim').setup({ vcs = 'git' })
-
-        require('notmuch').setup({
-          maildir_sync_cmd = "true", -- `notmuch new` already runs mbsync in its preNew hook
-          render_html_body = true,
-          queries = {
-            { name = "Inbox (unread)", query = "tag:inbox and tag:unread" },
-            { name = "Flagged", query = "tag:flagged" },
-            { name = "Sent", query = "from:rodrigo@mogbit.com or from:rodrigo@kanjideck.com" },
-          },
-        })
 
         vim.g.llama_config = {
           enable_at_startup = false,

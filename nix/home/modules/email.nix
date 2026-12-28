@@ -40,7 +40,7 @@
       programs.mu.enable = true;     # Maildir indexer for mu4e/mu
       programs.notmuch = {           # Email indexer (for searching)
         enable = true;
-        settings.new.tags = [ "unread" "inbox" ] ++ lib.optional watched "new";
+        settings.new.tags = [ "unread" ] ++ lib.optional watched "new";
         hooks = {
           preNew = lib.optionalString watched "${lib.getExe osConfig.services.control-events-node.package} script mail/sync -- "
                  + "${lib.getExe config.programs.mbsync.package} --all";
@@ -68,6 +68,7 @@
           mbsync = {
             enable = true;
             create = "maildir";
+            expunge = "maildir";
           };
           mu.enable = true;
           neomutt = {
