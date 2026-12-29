@@ -48,6 +48,17 @@
             git -C "$dir" push --quiet origin HEAD
           '';
         };
+
+        automations.satisago-tasks-weekly = lib.mkIf cfg.nvim.enable {
+          at = { Weekday = 1; Hour = 8; Minute = 0; };
+          topic = "satisago/tasks-weekly";
+          path = [ config.programs.nixvim.build.package config.programs.taskwarrior.package ];
+          script = ''
+            set -euo pipefail
+            nvim --headless +'lua local ok, e = pcall(require("satisago.week").write, 1); if not ok then io.stderr:write(e, "\n") vim.cmd.cquit() end' +qa
+            task rc.verbose=nothing add +in -- "Review last week in projects/tasks-weekly.md"
+          '';
+        };
       };
     };
 }

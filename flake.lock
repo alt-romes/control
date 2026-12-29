@@ -650,11 +650,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797898616,
-        "narHash": "sha256-Qz3jaqCYIqyNqFVg74+Hn0PEkWNxBg6iipdbLjo1TtE=",
+        "lastModified": 1798587391,
+        "narHash": "sha256-1cR5YSLoM9aRAIFPo1++nD5MjrcvHzmgxKm7gF0HeVE=",
         "ref": "refs/heads/master",
-        "rev": "6538d4e04c6b7c3edeece46c7fc31d4f88b7cd79",
-        "revCount": 140,
+        "rev": "25d98c27569093afa5bbb5ee0d215256d8b5be32",
+        "revCount": 141,
         "type": "git",
         "url": "ssh://git@github.com/alt-romes/satisago.system"
       },
