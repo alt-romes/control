@@ -96,7 +96,7 @@
           tui = "fullscreen";
           theme = "auto";
           skipAutoPermissionPrompt = true;
-          model = "opus[1m]";
+          model = "claude-opus-5-6";
           attribution.commit = "AI assisted.";
           hooks.SessionStart =
           [
