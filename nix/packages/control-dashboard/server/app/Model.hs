@@ -1,7 +1,7 @@
 -- | What the runs seen on the broker say about the system.
 module Model
   ( Run (..), Logged (..), State (..), Index (..)
-  , apply, setConnected, topicOf, index, latest, problems, pendingTriggers, awaitedReactions, graph, matches, duration, fmtDuration, firstLine
+  , apply, setConnected, topicOf, index, related, latest, problems, pendingTriggers, awaitedReactions, graph, matches, duration, fmtDuration, firstLine
   , Health (..), Tick (..), tick, trace
   ) where
 

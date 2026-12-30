@@ -1,14 +1,15 @@
 {-# LANGUAGE NoFieldSelectors #-}
 -- | Listens to everything on the broker through control-events, judges it,
--- announces what goes wrong, and serves the result as a page. See
+-- announces what goes wrong, and serves the result as a page and as JSON. See
 -- ../protocol.md.
 module Main (main) where
 
+import Api
 import Control.Concurrent (forkIO, threadDelay)
 import Control.Concurrent.Async (race_)
 import Control.Concurrent.MVar (newMVar, withMVar)
 import Control.Concurrent.STM
-import Control.Events (Conn, EventId (..), EvtDone (..), EvtMsg (..), Timed (..), Trigger (..), done, event, evtReactions, newPersistentSession, react, reacted, simple, waitConnDisconnect, withConn, withMsg, withPersistentConn, (&), (.~), (?~))
+import Control.Events (Conn, EventId (..), EvtMsg (..), Trigger (..), done, event, evtReactions, newPersistentSession, react, reacted, simple, waitConnDisconnect, withConn, withMsg, withPersistentConn, (&), (.~), (?~))
 import Control.Exception (IOException, SomeException, displayException, try)
 import Control.Monad (forever, mfilter, unless, void, when)
 import Data.Aeson (FromJSON, ToJSON, decode, decodeStrict, encode, object, (.=))
@@ -41,6 +42,7 @@ import System.Environment (getArgs)
 import System.Exit (ExitCode (..), exitWith)
 import System.FilePath ((</>))
 import System.IO
+import Text.Read (readMaybe)
 import View
 
 usage :: String
@@ -208,14 +210,24 @@ newtype Dismiss = Dismiss {run :: UUID}
 http :: Opts -> Env -> Application
 http o env req respond = case (requestMethod req, pathInfo req) of
   ("GET", []) -> respond . responseLBS status200 [(hContentType, "text/html; charset=utf-8")] . renderBS =<< shown
-  ("GET", ["api", "status"]) -> respond . responseLBS status200 [(hContentType, "application/json")] =<< readTVarIO env.view
+  ("GET", ["api", "status"]) -> json =<< readTVarIO env.view
+  ("GET", ["api", "system"]) -> do
+    (now, s) <- snapshot
+    json (encode (system now s (judged now s)))
+  ("GET", ["api", "runs"]) -> do
+    (now, s) <- snapshot
+    let hours = fromMaybe 6 (readMaybe . T.unpack =<< param "hours") :: Integer
+    json (encode (runsSince now s (addUTCTime (fromIntegral (-3600 * hours)) now)))
+  ("GET", ["api", "topic"]) | Just t <- param "topic" -> do
+    (now, s) <- snapshot
+    json . encode . (\l -> topicRuns now s l t) =<< logOf t
   ("POST", ["api", "send"]) -> do
     body <- lazyRequestBody req
     s <- readTVarIO env.st
     case decode body of
-      Just (Send i n) | Just r <- Map.lookup i s.runs, Just t <- lookup n (zip [0 ..] (foldMap (fromMaybe [] . (.e.triggers)) r.end)) ->
+      Just (Send i n) | Just r <- Map.lookup i s.runs, not (Set.member i s.dismissed), Just t <- lookup n (pendingTriggers (index s) r) ->
         sent (sendTrigger r t)
-      _ -> text status400 "No such trigger."
+      _ -> text status400 "This trigger doesn't wait to be sent: it was sent or dismissed already."
   ("POST", ["api", "trigger"]) -> do
     body <- lazyRequestBody req
     s <- readTVarIO env.st
@@ -232,10 +244,12 @@ http o env req respond = case (requestMethod req, pathInfo req) of
   where
     param k = T.decodeUtf8 <$> (lookup k (queryString req) >>= id)
     text s = respond . responseLBS s [(hContentType, "text/plain; charset=utf-8")] . BL8.fromStrict . T.encodeUtf8
+    json = respond . responseLBS status200 [(hContentType, "application/json")]
+    snapshot = (,) <$> getCurrentTime <*> readTVarIO env.st
     sent act = try @SomeException act >>= either (text status500 . T.pack . displayException) (const (text status200 "Sent"))
     -- The overview, or the topic asked for.
     shown = do
-      (now, s) <- (,) <$> getCurrentTime <*> readTVarIO env.st
+      (now, s) <- snapshot
       let is = judged now s
       page (summarise s is) (param "topic") <$> case param "topic" of
         Nothing -> pure (overview now s is)

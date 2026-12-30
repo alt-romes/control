@@ -35,7 +35,7 @@ common shared
 executable control-dashboard-server
   import:           shared
   main-is:          Main.hs
-  other-modules:    Model View
+  other-modules:    Api Model View
   hs-source-dirs:   app
   ghc-options:      -threaded
   build-depends:
@@ -51,4 +51,4 @@ test-suite spec
   type:             exitcode-stdio-1.0
   main-is:          Spec.hs
   hs-source-dirs:   test app
-  other-modules:    Model View
+  other-modules:    Api Model View

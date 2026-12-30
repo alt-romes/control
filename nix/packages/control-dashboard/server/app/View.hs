@@ -1,7 +1,7 @@
 {-# LANGUAGE NoFieldSelectors #-}
 -- | The dashboard as a page: what needs the user, what can be sent and how
 -- every topic has been doing; and a topic's runs.
-module View (Item (..), Summary (..), judged, summarise, page, overview, topicView) where
+module View (Item (..), Summary (..), judged, summarise, page, overview, topicView, percent, runsOf) where
 
 import Control.Events (EventId (..), EvtDone (..), EvtMsg (..), Timed (..), Trigger (..))
 import Control.Monad (unless, when)
@@ -27,8 +27,9 @@ import Model
 import Network.HTTP.Types (urlEncode)
 import Network.MQTT.Topic (unTopic)
 
--- | A topic as its latest run leaves it, unless that run was dismissed.
-data Item = Item {topic :: Text, run :: Maybe Run, status :: Health, problems :: [Text], sends :: [(Int, Trigger)]}
+-- | A topic as its latest run leaves it, unless that run was dismissed, with
+-- the unsent triggers of every run of it not dismissed.
+data Item = Item {topic :: Text, run :: Maybe Run, status :: Health, problems :: [Text], sends :: [(Run, (Int, Trigger))]}
 
 -- | All a status line needs.
 data Summary = Summary {connected :: Bool, status :: Health, bad :: Int, waiting :: Int}
@@ -45,9 +46,9 @@ judged now st = map item (Set.toList (Set.fromList (filter listed (Map.keys st.b
         | t `elem` st.required -> Item t Nothing Bad ["Required, but never seen."] []
         | otherwise -> Item t Nothing Unseen [] []
       Just r ->
-        let quiet = Set.member r.eid.correlationId st.dismissed
-            ps = if quiet then [] else problems now st ix r ++ ["Disk " <> tshow d <> "% full." | Just d <- [percent r "diskUsed"], d >= 95]
-            sends = if quiet then [] else pendingTriggers ix r
+        let quiet x = Set.member x.eid.correlationId st.dismissed
+            ps = if quiet r then [] else problems now st ix r ++ ["Disk " <> tshow d <> "% full." | Just d <- [percent r "diskUsed"], d >= 95]
+            sends = [(x, p) | x <- runsOf st t, not (quiet x), p <- pendingTriggers ix x]
             s | not (null ps) = Bad
               | not (null sends) = Waiting
               | isNothing r.end = Running
@@ -92,7 +93,7 @@ page s here content = doctypehtml_ do
 
 overview :: UTCTime -> State -> [Item] -> Html ()
 overview now st is = do
-  section "Needs you" "Nothing." (map problem (filter ((== Bad) . (.status)) is) ++ [waiting i r s | i <- is, Just r <- [i.run], s <- i.sends])
+  section "Needs you" "Nothing." (map problem (filter ((== Bad) . (.status)) is) ++ [waiting i r s | i <- is, (r, s) <- i.sends])
   unless (null st.triggerable) (section "Triggers" "" (map offered st.triggerable))
   section "Machines" "No machines." [row (link i.topic (T.drop 7 i.topic)) i (foldMap gauges i.run) | i <- under "system/"]
   section "Services" "No services." [row (link i.topic (T.drop 12 i.topic)) i mempty | i <- under "healthcheck/"]
@@ -146,7 +147,7 @@ overview now st is = do
       [ tr_ [class_ "waiting"] do
           td_ (nest depth (arrow (T.pack (snd s).triggerLabel) >> toHtml (reactor (unTopic (snd s).triggerTopic))))
           td_ (send r s >> dismiss r)
-      | Just r <- [i.run], s <- i.sends ]
+      | (r, s) <- i.sends ]
         ++ [ tr_ [class_ "dim"] (td_ (nest depth (toHtml f)) >> td_ "expected")
            | Just r <- [i.run], not (Set.member r.eid.correlationId st.dismissed), f <- awaitedReactions ix r ]
     -- What reacted to a trigger before, if anything did.
